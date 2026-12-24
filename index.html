@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>吉雅书法字典 · 五屏 UI 原型</title>
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  color-scheme:light dark;
+  --f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --f-kai:"Kaiti SC","STKaiti","楷体-简","KaiTi","Songti SC",serif;
+  --f-xing:"Xingkai SC","行楷-简","STXingkai","Kaiti SC",serif;
+  --f-li:"Libian SC","隶变-简","Baoli SC","Songti SC",serif;
+  --f-cao:"Hannotate SC","翩翩体-简","HanziPen SC","Xingkai SC",serif;
+
+  /* 浅色（默认） */
+  --ios-bg:#ffffff;
+  --ios-card:#f2f2f7;
+  --ios-card2:#ffffff;
+  --ios-fill:rgba(118,118,128,.12);
+  --ios-fill2:rgba(118,118,128,.2);
+  --ios-label:#000000;
+  --ios-label2:rgba(60,60,67,.62);
+  --ios-label3:rgba(60,60,67,.32);
+  --ios-sep:rgba(60,60,67,.16);
+  --ios-tint:#d9483b;
+  --ios-tint-soft:rgba(217,72,59,.12);
+  --ios-bar:rgba(255,255,255,.8);
+  --ios-seg-track:rgba(118,118,128,.12);
+  --ios-seg-on:#ffffff;
+  --ios-shadow:0 1px 3px rgba(0,0,0,.12),0 0 1px rgba(0,0,0,.08);
+
+  --pw:390px; --ph:844px; --pr:52px; --s:1;
+}
+html[data-theme="dark"]{
+  --ios-bg:#000000;
+  --ios-card:#1c1c1e;
+  --ios-card2:#2c2c2e;
+  --ios-fill:rgba(118,118,128,.24);
+  --ios-fill2:rgba(118,118,128,.36);
+  --ios-label:#ffffff;
+  --ios-label2:rgba(235,235,245,.62);
+  --ios-label3:rgba(235,235,245,.32);
+  --ios-sep:rgba(84,84,88,.6);
+  --ios-tint:#ff6b5e;
+  --ios-tint-soft:rgba(255,107,94,.18);
+  --ios-bar:rgba(0,0,0,.72);
+  --ios-seg-track:rgba(118,118,128,.24);
+  --ios-seg-on:#636366;
+  --ios-shadow:0 1px 3px rgba(0,0,0,.4);
+}
+@media (prefers-color-scheme:dark){
+  html[data-theme="auto"]{
+    --ios-bg:#000000;
+    --ios-card:#1c1c1e;
+    --ios-card2:#2c2c2e;
+    --ios-fill:rgba(118,118,128,.24);
+    --ios-fill2:rgba(118,118,128,.36);
+    --ios-label:#ffffff;
+    --ios-label2:rgba(235,235,245,.62);
+    --ios-label3:rgba(235,235,245,.32);
+    --ios-sep:rgba(84,84,88,.6);
+    --ios-tint:#ff6b5e;
+    --ios-tint-soft:rgba(255,107,94,.18);
+    --ios-bar:rgba(0,0,0,.72);
+    --ios-seg-track:rgba(118,118,128,.24);
+    --ios-seg-on:#636366;
+    --ios-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#17171a;color:#e9e6e0;font-family:var(--f-ui);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;background:none;border:0;outline:0}
+
+/* ============ 舞台 ============ */
+.topbar{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid #2a2a2e;flex-wrap:wrap}
+.topbar .ttl{font-size:15px;font-weight:500}
+.topbar .sub{font-size:12px;color:#8f8b84}
+.seg2{display:flex;background:#222226;border-radius:9px;padding:3px;margin-left:auto}
+.seg2 button{padding:6px 13px;border-radius:7px;font-size:13px;color:#a9a59e}
+.seg2 button.on{background:#3a3a40;color:#fff}
+.stage{padding:34px 24px 40px}
+.frames{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.frame{width:calc(var(--pw)*var(--s));height:calc(var(--ph)*var(--s));position:relative}
+.frame .cap{position:absolute;top:-24px;left:0;right:0;font-size:12px;color:#8f8b84}
+.frame .cap b{color:#c9c4bb;font-weight:500}
+.phone{width:var(--pw);height:var(--ph);background:var(--ios-bg);border-radius:var(--pr);
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 9px #0b0b0d,0 0 0 10px rgba(255,255,255,.1),0 24px 60px rgba(0,0,0,.55);
+  overflow:hidden;display:flex;flex-direction:column;transform:scale(var(--s));transform-origin:top left;position:relative}
+.overview{--s:.55}
+.foot{max-width:1000px;margin:34px auto 0;padding:16px 18px;border:1px solid #2c2c31;border-radius:12px;background:#1d1d21}
+.foot li{font-size:12px;color:#9b968d;margin-left:16px;margin-bottom:4px}
+
+/* ============ iOS 通用骨架 ============ */
+.ios{flex:1;display:flex;flex-direction:column;background:var(--ios-bg);color:var(--ios-label);position:relative;min-height:0}
+.ios-status{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:15px;font-weight:600;letter-spacing:-.2px}
+.ios-status .island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000}
+.ios-status .ic{display:flex;align-items:center;gap:6px}
+.ios-body{flex:1;overflow:auto;padding:0 20px;min-height:0}
+.ios-body::-webkit-scrollbar{width:0}
+.ios-home{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ios-label3)}
+
+.ios-bar{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;
+  background:var(--ios-bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--ios-sep);position:relative;z-index:5}
+.ios-bar .bk{display:flex;align-items:center;gap:2px;font-size:17px;color:var(--ios-tint);min-width:64px;letter-spacing:-.2px}
+.ios-bar .bk:active{opacity:.45}
+.ios-bar .ttl{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;letter-spacing:-.3px;white-space:nowrap}
+.ios-bar .rt{margin-left:auto;min-width:64px;text-align:right;font-size:17px;color:var(--ios-tint);letter-spacing:-.2px}
+.ios-bar button.rt{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:36px}
+.ios-bar button.rt:active{opacity:.45}
+.ios-bar .rt.muted{color:var(--ios-label3);font-size:13px}
+
+.ios-large{font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.2;margin:6px 0 14px}
+.ios-sec{margin-top:26px}
+.ios-sec>.h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px;padding:0 2px}
+.ios-sec>.h span{font-size:13px;font-weight:600;color:var(--ios-label2);letter-spacing:.2px}
+.ios-sec>.h button{font-size:13px;color:var(--ios-tint)}
+.ios-sec>.h button:active{opacity:.5}
+
+.card{background:var(--ios-card);border-radius:14px;overflow:hidden}
+.card+.card{margin-top:10px}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;transition:background .12s ease}
+.row:active{background:var(--ios-fill)}
+.row+.row{border-top:.5px solid var(--ios-sep)}
+.row .ico{width:34px;height:34px;border-radius:9px;background:var(--ios-tint-soft);color:var(--ios-tint);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.row .tx b{font-size:17px;font-weight:500;letter-spacing:-.2px}
+.row .tx i{font-style:normal;font-size:13px;color:var(--ios-label2);line-height:1.45}
+.row .chev{color:var(--ios-label3);flex:none}
+.row .val{font-size:17px;color:var(--ios-label2);flex:none}
+.pad{padding:14px 16px}
+.pad+.pad{border-top:.5px solid var(--ios-sep)}
+.pad h4{font-size:13px;font-weight:600;color:var(--ios-label2);letter-spacing:.2px;margin-bottom:6px}
+.pad p{font-size:15px;color:var(--ios-label);line-height:1.55}
+.pad p.sub{font-size:13px;color:var(--ios-label2);margin-top:6px}
+
+.pill{height:34px;padding:0 16px;border-radius:17px;background:var(--ios-fill);font-size:15px;letter-spacing:-.1px;
+  color:var(--ios-label);transition:transform .12s ease,background .12s ease}
+.pill:active{transform:scale(.96);background:var(--ios-fill2)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.empty{font-size:13px;color:var(--ios-label3);padding:6px 2px}
+
+.btn{height:50px;border-radius:14px;background:var(--ios-tint);color:#fff;font-size:17px;font-weight:600;letter-spacing:-.2px;
+  width:100%;transition:transform .12s ease,opacity .15s ease}
+.btn:active{transform:scale(.98);opacity:.85}
+.btn.soft{background:var(--ios-tint-soft);color:var(--ios-tint)}
+
+.segctl{display:flex;background:var(--ios-seg-track);border-radius:10px;padding:2px;gap:2px}
+.segctl button{flex:1;height:32px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ios-label);transition:background .15s ease}
+.segctl button.on{background:var(--ios-seg-on);box-shadow:var(--ios-shadow)}
+
+.tile{border-radius:14px;background:var(--ios-card);overflow:hidden}
+.mizi{display:block;width:100%;height:auto}
+
+/* ============ ① 品牌首页 ============ */
+.brandwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px}
+.appicon{width:76px;height:76px;border-radius:19px;background:var(--ios-tint);color:#fff;font-family:var(--f-kai);font-size:44px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 6px 18px rgba(217,72,59,.28)}
+.brand{font-family:var(--f-kai);font-size:36px;font-weight:400;letter-spacing:5px;margin-bottom:6px}
+.brandtag{font-size:15px;color:var(--ios-label2);margin-bottom:28px}
+.brandwrap .btn{margin-bottom:22px}
+.daily{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left}
+.daily .ch{width:44px;height:44px;border-radius:11px;background:var(--ios-tint-soft);color:var(--ios-tint);
+  font-family:var(--f-kai);font-size:28px;display:flex;align-items:center;justify-content:center;flex:none}
+.daily .tx{flex:1;display:flex;flex-direction:column}
+.daily .tx b{font-size:16px;font-weight:500}
+.daily .tx i{font-style:normal;font-size:13px;color:var(--ios-label2)}
+.brandfoot{font-size:12px;color:var(--ios-label3);margin-top:22px}
+
+/* ============ ② 搜索 ============ */
+.ios-search{height:44px;border-radius:12px;background:var(--ios-fill);display:flex;align-items:center;gap:8px;padding:0 8px 0 12px}
+.ios-search svg{color:var(--ios-label3);flex:none}
+.ios-search input{flex:1;min-width:0;font-size:17px;letter-spacing:-.2px;color:var(--ios-label)}
+.ios-search input::placeholder{color:var(--ios-label3)}
+.ios-search .clr{width:22px;height:22px;display:none;align-items:center;justify-content:center;color:var(--ios-label3)}
+.ios-search.filled .clr{display:flex}
+.ios-search .go{height:30px;padding:0 14px;border-radius:15px;background:var(--ios-tint);color:#fff;font-size:15px;font-weight:600;flex:none;
+  transition:transform .12s ease,opacity .15s ease}
+.ios-search .go:active{transform:scale(.95);opacity:.85}
+.ios-search:not(.filled) .go{opacity:.35}
+.ios-nav-float{position:absolute;left:0;right:0;top:54px;height:44px;display:flex;align-items:center;justify-content:center;
+  background:var(--ios-bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--ios-sep);opacity:0;transition:opacity .18s ease;pointer-events:none;z-index:5}
+.ios-nav-float span{font-size:17px;font-weight:600;letter-spacing:-.3px}
+.ios.scrolled .ios-nav-float{opacity:1}
+
+/* ============ ③ 单字页 ============ */
+.hero{display:flex;gap:16px;align-items:center;margin:14px 0 18px}
+.hero .mizibox{width:150px;flex:none}
+.hero .info{flex:1;min-width:0}
+.hero .py{font-size:28px;font-weight:500;letter-spacing:-.4px;color:var(--ios-tint)}
+.pyrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tts{height:30px;padding:0 11px 0 9px;border-radius:15px;background:var(--ios-tint-soft);color:var(--ios-tint);
+  display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;transition:background .15s ease,color .15s ease,transform .12s ease}
+.tts:active{transform:scale(.95)}
+.tts.on{background:var(--ios-tint);color:#fff}
+.defs{padding:14px 16px;display:flex;flex-direction:column;gap:11px}
+.def{display:flex;gap:9px;font-size:15px;line-height:1.55}
+.def .n{flex:none;width:16px;color:var(--ios-tint);font-weight:600}
+.def .t{flex:1;color:var(--ios-label)}
+.def .t i{font-style:normal;color:var(--ios-label2);margin-right:5px}
+.def .t em{font-style:normal;color:var(--ios-label2)}
+.cardnote{font-size:11px;color:var(--ios-label3);padding:0 16px 12px}
+.stats{display:flex;gap:8px}
+.stat{flex:1;background:var(--ios-card);border-radius:11px;padding:8px 10px}
+.stat i{display:block;font-style:normal;font-size:11px;color:var(--ios-label2)}
+.stat b{font-size:16px;font-weight:600}
+.ugc{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 8px;padding:13px 12px 14px}
+.ugc .u{text-align:center;min-width:0}
+.ugc .u .tile{border-radius:8px}
+.ugc .u .nm{font-size:10px;color:var(--ios-label2);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ugc .u .lk{font-size:10px;color:var(--ios-label3);line-height:1.3}
+/* ③ 整屏一屏显示完，不出现滚动 */
+.ios-body[data-screen="3"] .hero{margin:12px 0 12px}
+.ios-body[data-screen="3"] .hero .mizibox{width:128px}
+.ios-body[data-screen="3"] .ios-sec{margin-top:16px}
+.ios-body[data-screen="3"] .defs{padding:12px 16px;gap:7px}
+.ios-body[data-screen="3"] .def{line-height:1.42}
+.ios-body[data-screen="3"] .cardnote{padding:0 16px 10px}
+.ios-body[data-screen="3"] .btn{height:44px;font-size:16px}
+.ios-body[data-screen="3"] .ugc{padding:12px;gap:8px}
+.ios-body[data-screen="3"] .ugc .u .tile{width:52px;margin:0 auto}
+.ios-body[data-screen="3"] .ugc .u .nm{margin-top:4px}
+
+/* ============ ④ 单字墙 ============ */
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.wall .w{text-align:center}
+.wall .w .tile{border-radius:11px}
+.wall .w .n{font-size:12px;color:var(--ios-label);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall .w .o{font-size:10px;color:var(--ios-label3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall .w:active .tile{background:var(--ios-fill2)}
+
+/* ============ ⑤ 动态技法 ============ */
+.inkstage{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--ios-card)}
+.inkstage .tile{border-radius:12px;background:var(--ios-card2)}
+.inkcap{display:flex;align-items:baseline;gap:10px;margin:16px 2px 10px}
+.inkcap .big{font-family:var(--f-kai);font-size:32px;color:var(--ios-tint);line-height:1}
+.inkcap .sm{font-size:13px;color:var(--ios-label2)}
+.prog{height:4px;border-radius:2px;background:var(--ios-fill);overflow:hidden;margin:0 2px 14px}
+.prog i{display:block;height:100%;width:0;background:var(--ios-tint);border-radius:2px}
+.ctlrow{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.ctlrow .btn{height:40px;font-size:15px;border-radius:12px}
+.ctlrow .segctl{flex:1.4}
+.ctlrow .segctl button{height:36px}
+.step{width:100%;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;text-align:left;transition:background .15s ease}
+.step+.step{border-top:.5px solid var(--ios-sep)}
+.step .k{font-family:var(--f-kai);font-size:24px;line-height:1.2;color:var(--ios-label);width:28px;flex:none;text-align:center}
+.step .tx{flex:1;min-width:0}
+.step .tx b{display:block;font-size:13px;font-weight:600;color:var(--ios-label2);margin-bottom:1px}
+.step .tx i{font-style:normal;font-size:14px;color:var(--ios-label);line-height:1.5}
+.step.on{background:var(--ios-tint-soft)}
+.step.on .k{color:var(--ios-tint)}
+.step:active{background:var(--ios-fill)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="ttl">吉雅书法字典 · 五屏 UI 原型</div>
+    <div class="sub">全部按 iOS 设计语言重做 · 默认浅色，深色与「跟随系统」可预览</div>
+  </div>
+  <div class="seg2" id="themeSeg">
+    <button data-theme="light" class="on">浅色</button>
+    <button data-theme="dark">深色</button>
+    <button data-theme="auto">跟随系统</button>
+  </div>
+  <div class="seg2" id="modeSeg">
+    <button data-mode="single" class="on">单屏走查</button>
+    <button data-mode="overview">五屏总览</button>
+  </div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- 演示数据 ---------- */
+const CHARS={
+ '永':{py:'yǒng',rad:'水',n:5,st:'独体',defs:[
+   {p:'形',t:'水长',e:'江之永矣'},
+   {p:'形',t:'久远；长久',e:'永远｜永垂不朽'},
+   {p:'副',t:'表示时间长久，没有终止',e:'永不回头｜永无止境'},
+   {p:'名',t:'姓',e:''}]},
+ '水':{py:'shuǐ',rad:'水',n:4,st:'独体',defs:[
+   {p:'名',t:'无色无味的液体',e:'河水｜水杯'},
+   {p:'名',t:'河流',e:'汉水｜水系'},
+   {p:'形',t:'稀的；不浓的',e:'水酒｜水饭'},
+   {p:'副',t:'徒然；白费',e:'水费力气'},
+   {p:'名',t:'姓',e:''}]},
+ '心':{py:'xīn',rad:'心',n:4,st:'独体',defs:[
+   {p:'名',t:'心脏',e:'心跳｜心肌'},
+   {p:'名',t:'思想、意念',e:'心思｜心情'},
+   {p:'名',t:'中央；中心',e:'核心｜圆心'},
+   {p:'名',t:'二十八宿之一',e:''}]},
+ '书':{py:'shū',rad:'丶',n:4,st:'独体',defs:[
+   {p:'动',t:'书写；记载',e:'书写｜照书'},
+   {p:'名',t:'装订成册的著作',e:'书籍｜图书'},
+   {p:'名',t:'字体',e:'楷书｜隶书'},
+   {p:'名',t:'书信',e:'家书｜情书'},
+   {p:'名',t:'姓',e:''}]},
+ '道':{py:'dào',rad:'辶',n:12,st:'半包围',defs:[
+   {p:'名',t:'道路',e:'大道｜道路'},
+   {p:'名',t:'途径；方法',e:'门道｜养生之道'},
+   {p:'名',t:'道理；事理',e:'道理｜得道'},
+   {p:'动',t:'说；用言语表示',e:'道谢｜道别'},
+   {p:'量',t:'用于长条形物或事项',e:'一道题｜一道彩虹'}]},
+ '山':{py:'shān',rad:'山',n:3,st:'独体',defs:[
+   {p:'名',t:'地面上由土石构成的高耸部分',e:'高山｜山峰'},
+   {p:'名',t:'形状像山的东西',e:'冰山｜书山'},
+   {p:'名',t:'姓',e:''}]},
+ '人':{py:'rén',rad:'人',n:2,st:'独体',defs:[
+   {p:'名',t:'能制造工具并使用语言的高等动物',e:'人类｜人们'},
+   {p:'名',t:'成年人',e:'长大成人'},
+   {p:'名',t:'别人；他人',e:'人云亦云｜待人诚恳'},
+   {p:'名',t:'人的品质、性格',e:'人品｜为人'}]},
+ '和':{py:'hé',rad:'口',n:8,st:'左右',defs:[
+   {p:'形',t:'和谐；协调',e:'和睦｜和气'},
+   {p:'形',t:'温顺；平和',e:'温和｜和蔼'},
+   {p:'介',t:'跟；同',e:'和他聊天'},
+   {p:'连',t:'与；及',e:'老师和同学'},
+   {p:'名',t:'姓',e:''}]}
+};
+const STYLE={kai:{name:'楷书',css:'var(--f-kai)'},xing:{name:'行书',css:'var(--f-xing)'},
+ li:{name:'隶书',css:'var(--f-li)'},cao:{name:'草书',css:'var(--f-cao)'}};
+const MASTERS=[
+ {n:'欧阳询',s:'kai',w:'九成宫醴泉铭',f:'var(--f-kai)'},
+ {n:'颜真卿',s:'kai',w:'多宝塔碑',f:'"STKaiti","Kaiti SC",serif'},
+ {n:'柳公权',s:'kai',w:'玄秘塔碑',f:'var(--f-kai)'},
+ {n:'智永',s:'kai',w:'真草千字文',f:'"STKaiti","Kaiti SC",serif'},
+ {n:'褚遂良',s:'kai',w:'雁塔圣教序',f:'var(--f-kai)'},
+ {n:'赵孟頫',s:'xing',w:'洛神赋',f:'var(--f-xing)'},
+ {n:'王羲之',s:'xing',w:'兰亭序',f:'"HanziPen SC","Xingkai SC",serif'},
+ {n:'米芾',s:'xing',w:'蜀素帖',f:'var(--f-xing)'},
+ {n:'文徵明',s:'xing',w:'落花诗帖',f:'"HanziPen SC","Xingkai SC",serif'},
+ {n:'曹全碑',s:'li',w:'汉隶',f:'var(--f-li)'},
+ {n:'乙瑛碑',s:'li',w:'汉隶',f:'"Baoli SC","Libian SC",serif'},
+ {n:'张猛龙碑',s:'li',w:'魏碑',f:'"Weibei SC","Libian SC",serif'},
+ {n:'礼器碑',s:'li',w:'汉隶',f:'var(--f-li)'},
+ {n:'怀素',s:'cao',w:'自叙帖',f:'var(--f-cao)'},
+ {n:'孙过庭',s:'cao',w:'书谱',f:'var(--f-cao)'},
+ {n:'张旭',s:'cao',w:'古诗四帖',f:'"HanziPen SC","Hannotate SC",serif'}
+];
+const YONG=[
+ {k:'侧',lb:'点',d:'M150,36 C156,40 162,47 165,55',w:12,p:'dot',t:'如鸟之翻然侧下。落笔轻顿，势成右下方，收笔圆浑。'},
+ {k:'勒',lb:'横',d:'M102,94 L186,87',w:11,p:'heng',t:'如勒马之缰。横画取势略上斜，笔锋内含，两端顿笔。'},
+ {k:'努',lb:'竖',d:'M186,87 Q189,162 186,236',w:11,p:'shu',t:'如引弓待发。竖画直中见曲，蓄力而下，忌僵直。'},
+ {k:'趯',lb:'钩',d:'M186,236 Q178,231 168,222',w:11,p:'gou',t:'如人之趯足。钩前先顿，趯出锋尖，力送到尖。'},
+ {k:'策',lb:'横',d:'M88,140 L150,133',w:11,p:'heng',t:'如策马之鞭。短横仰势，起笔顿而收笔实。'},
+ {k:'掠',lb:'撇',d:'M150,133 Q134,174 98,208',w:12,p:'pie',t:'如篦之掠发。撇画舒缓，锋送到底，不可甩出。'},
+ {k:'啄',lb:'撇',d:'M210,114 Q192,148 163,170',w:11,p:'pie2',t:'如鸟之啄物。短撇迅疾，干净利落。'},
+ {k:'磔',lb:'捺',d:'M155,170 Q194,206 246,236',w:13,p:'na',t:'如斧之磔物。捺画一波三折，铺毫下行，至捺脚顿而后收。'}
+];
+const PROF={
+ dot:t=>0.5+0.7*Math.sin(Math.PI*(0.15+0.7*t)),
+ heng:t=>0.72+0.33*Math.pow(Math.abs(2*t-1),1.6),
+ shu:t=>0.7+0.3*Math.pow(Math.abs(2*t-1),1.4),
+ gou:t=>0.95*Math.pow(1-t,1.2)+0.1,
+ pie:t=>1.0*Math.pow(1-t,1.15)+0.12,
+ pie2:t=>0.95*(1-t)+0.12,
+ na:t=>t<0.72?0.42+0.85*Math.pow(t/0.72,1.2):1.27-1.15*Math.pow((t-0.72)/0.28,0.9)
+};
+const state={mode:'single',screen:1,char:'永',style:'kai',wallFilter:'all',playing:true,speed:1,
+  recent:['永','水','心','书'],q:'永'};
+
+/* ---------- 图标（自绘，仿 SF Symbols） ---------- */
+const I={
+ search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
+ clear:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.5 12.1-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1 1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1Z"/></svg>',
+ camera:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H7l1.4-2.1A1.5 1.5 0 0 1 9.7 3h4.6a1.5 1.5 0 0 1 1.3.9L17 6h1.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+ plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ people:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.6a5.8 5.8 0 0 1 11.6 0"/><path d="M16.2 5.3a3.2 3.2 0 0 1 0 6.1"/><path d="M17.8 14.3a5.8 5.8 0 0 1 3 5.3"/></svg>',
+ upload:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4.5"/><path d="M7.6 8.6 12 4.2l4.4 4.4"/><path d="M5 13.5v5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>',
+ speaker:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.6h3.1L11.8 6v12L7.1 14.4H4a1 1 0 0 1-1-1v-2.8a1 1 0 0 1 1-1Z"/><path d="M15.4 9.3a3.9 3.9 0 0 1 0 5.4"/><path d="M17.9 6.9a7.3 7.3 0 0 1 0 10.2"/></svg>',
+ play:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6Z"/></svg>',
+ pause:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.4" height="16" rx="1.4"/><rect x="13.6" y="4" width="4.4" height="16" rx="1.4"/></svg>',
+ replay:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V9h4.5"/></svg>',
+ chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ signal:'<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>',
+ wifi:'<svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"/><path d="M4.2 6.9a6.2 6.2 0 0 1 8.6 0"/><circle cx="8.5" cy="9.9" r="1.1" fill="currentColor" stroke="none"/></svg>',
+ batt:'<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".6" y=".6" width="22.3" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.2" y="2.2" width="19.1" height="8.6" rx="2.3" fill="currentColor"/><path d="M24.6 4.4v4.2a2 2 0 0 0 0-4.2Z" fill="currentColor" fill-opacity=".5"/></svg>'
+};
+
+/* ---------- 小组件 ---------- */
+function mizi(ch,fontCss,o){
+  o=o||{};
+  const fs=o.fs||230,st=o.stroke||'var(--ios-tint)',bg=o.bg||'transparent',fl=o.fill||'var(--ios-label)';
+  const grid=o.grid===false?'':
+   `<line x1="150" y1="0" x2="150" y2="300" style="stroke:${st}" opacity=".3" stroke-width="1" stroke-dasharray="6 5"/>
+    <line x1="0" y1="150" x2="300" y2="150" style="stroke:${st}" opacity=".3" stroke-width="1" stroke-dasharray="6 5"/>
+    <line x1="0" y1="0" x2="300" y2="300" style="stroke:${st}" opacity=".18" stroke-width="1" stroke-dasharray="6 5"/>
+    <line x1="300" y1="0" x2="0" y2="300" style="stroke:${st}" opacity=".18" stroke-width="1" stroke-dasharray="6 5"/>`;
+  const border=o.border===false?'':`<rect x="1" y="1" width="298" height="298" fill="${bg}" style="stroke:${st}" stroke-width="2"/>`;
+  const txt=ch?`<text x="150" y="152" text-anchor="middle" dominant-baseline="central" font-size="${fs}" style="font-family:${fontCss.replace(/"/g,"'")};fill:${fl}">${ch}</text>`:'';
+  return `<svg class="mizi" viewBox="0 0 300 300" ${o.id?`id="${o.id}"`:''}>${border}${grid}${txt}${o.extra||''}</svg>`;
+}
+function info(ch){return CHARS[ch]||{py:'—',rad:'—',n:'—',st:'—',defs:[{p:'',t:'演示数据暂未收录该字，真实版由字典库返回。',e:''}]};}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function statusBar(){
+  return `<div class="ios-status"><span>9:41</span><div class="island"></div><span class="ic">${I.signal}${I.wifi}${I.batt}</span></div>`;
+}
+function bar(backTo,backLabel,title,right,rightMuted,rightAct){
+  const rt=rightAct?`<button class="rt" data-act="${rightAct}">${right}</button>`
+    :`<span class="rt ${rightMuted?'muted':''}">${right||''}</span>`;
+  return `<div class="ios-bar">
+    <button class="bk" data-go="${backTo}">${I.back}<span>${backLabel}</span></button>
+    <span class="ttl">${title}</span>${rt}
+  </div>`;
+}
+
+/* ---------- ① 品牌首页 ---------- */
+function s1(){
+  return `<div class="ios">${statusBar()}
+    <div class="ios-body brandwrap" data-screen="1">
+      <div class="appicon">吉</div>
+      <h1 class="brand">吉雅书法字典</h1>
+      <p class="brandtag">查一个字，看懂它怎么写</p>
+      <button class="btn" data-go="2">开始查字</button>
+      <div class="card" style="width:100%">
+        <button class="daily" data-go="5">
+          <span class="ch">永</span>
+          <span class="tx"><b>每日一字</b><i>永字八法 · 看动态书写技法</i></span>
+          <span class="chev">${I.chev}</span>
+        </button>
+      </div>
+      <p class="brandfoot">演示原型</p>
+    </div>
+    <div class="ios-home"></div>
+  </div>`;
+}
+
+/* ---------- ② 搜索 ---------- */
+function s2(){
+  const filled=state.q.trim().length>0;
+  return `<div class="ios" id="ios">${statusBar()}
+    <div class="ios-nav-float"><span>搜索</span></div>
+    <div class="ios-body" id="iosBody" data-screen="2">
+      <h1 class="ios-large">搜索</h1>
+      <div class="ios-search ${filled?'filled':''}" id="iosSearch">
+        ${I.search}
+        <input id="q" value="${esc(state.q)}" placeholder="搜索汉字" maxlength="1" autocomplete="off">
+        <button class="clr" data-act="clear" aria-label="清除">${I.clear}</button>
+        <button class="go" data-act="search">搜索</button>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <button class="row" data-act="cam">
+          <span class="ico">${I.camera}</span>
+          <span class="tx"><b>拍照识字</b><i>对着字帖或作品拍一下</i></span>
+          <span class="chev">${I.chev}</span>
+        </button>
+      </div>
+      <div class="ios-sec">
+        <div class="h"><span>最近搜索</span>${state.recent.length?'<button data-act="clearRecent">清除</button>':''}</div>
+        ${state.recent.length
+          ? `<div class="pills">${state.recent.map(c=>`<button class="pill" data-char="${c}">${c}</button>`).join('')}</div>`
+          : '<div class="empty">暂无最近搜索</div>'}
+      </div>
+      <div class="card" style="margin-top:26px">
+        <button class="row" data-act="community">
+          <span class="ico">${I.people}</span>
+          <span class="tx"><b>书友社区</b><i>更多作品 · 讨论 · 关注打卡</i></span>
+          <span class="chev">${I.chev}</span>
+        </button>
+      </div>
+    </div>
+    <div class="ios-home"></div>
+  </div>`;
+}
+
+/* ---------- ③ 单字页 ---------- */
+function s3(){
+  const c=state.char,d=info(c);
+  const ugc=[['墨池小筑',128],['临池不辍',86],['一苇',54],['竹雨',41],['砚边',37],
+             ['半亩方塘',29],['拾遗',24],['云起',19],['观自在',15],['墨白',11]];
+  const NUM='①②③④⑤⑥⑦⑧';
+  const FONTS=['var(--f-xing)','var(--f-cao)','"HanziPen SC",serif','var(--f-kai)','"Baoli SC",serif',
+               'var(--f-li)','"Weibei SC",serif','var(--f-xing)','var(--f-cao)','"HanziPen SC",serif'];
+  return `<div class="ios">${statusBar()}${bar(2,'搜索',c,I.upload+'<span>上传</span>',false,'upload')}
+    <div class="ios-body" data-screen="3">
+      <div class="hero">
+        <div class="mizibox tile">${mizi(c,STYLE.kai.css,{fs:220})}</div>
+        <div class="info">
+          <div class="pyrow">
+            <span class="py">${d.py}</span>
+            <button class="tts" id="tts" data-act="tts" aria-label="读字">${I.speaker}<span>读字</span></button>
+          </div>
+          <div class="stats">
+            <div class="stat"><i>部首</i><b>${d.rad}</b></div>
+            <div class="stat"><i>笔画</i><b>${d.n}</b></div>
+            <div class="stat"><i>结构</i><b>${d.st}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="ios-sec" style="margin-top:8px">
+        <div class="h"><span>该字的解释</span><span style="font-weight:400">全部释义</span></div>
+        <div class="card">
+          <div class="defs">
+            ${d.defs.map((x,i)=>`<div class="def"><span class="n">${NUM[i]||'·'}</span><span class="t">${x.p?`<i>${x.p}</i>`:''}${x.t}${x.e?`<em>：${x.e}</em>`:''}</span></div>`).join('')}
+          </div>
+          <div class="cardnote">演示数据 · 释义格式参照《新华字典》</div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn" data-go="4">字体和历代书法</button>
+      <div class="ios-sec">
+        <div class="h"><span>书友作品</span><span style="font-weight:400">「${c}」· 点赞前十</span></div>
+        <div class="card">
+          <div class="ugc">${ugc.map(([n,l],i)=>`<div class="u"><div class="tile">${mizi(c,FONTS[i],{fs:200,grid:false,border:false})}</div><div class="nm">${n}</div><div class="lk">${l}</div></div>`).join('')}</div>
+        </div>
+      </div>
+      <div style="height:18px"></div>
+    </div>
+    <div class="ios-home"></div>
+  </div>`;
+}
+
+/* ---------- ④ 单字墙 ---------- */
+function s4(){
+  const list=state.wallFilter==='all'?MASTERS:MASTERS.filter(m=>m.s===state.wallFilter);
+  return `<div class="ios">${statusBar()}${bar(3,'返回','「'+state.char+'」历代写法',list.length+' 件',true)}
+    <div class="ios-body" data-screen="4">
+      <div class="segctl" style="margin-top:14px">
+        <button data-filter="all" class="${state.wallFilter==='all'?'on':''}">全部</button>
+        ${Object.keys(STYLE).map(k=>`<button data-filter="${k}" class="${state.wallFilter===k?'on':''}">${STYLE[k].name}</button>`).join('')}
+      </div>
+      <div class="wall">${list.map(m=>`<button class="w" data-go="5"><div class="tile">${mizi(state.char,m.f,{fs:210})}</div><div class="n">${m.n}</div><div class="o">${m.w}</div></button>`).join('')}</div>
+      <div style="height:26px"></div>
+    </div>
+    <div class="ios-home"></div>
+  </div>`;
+}
+
+/* ---------- ⑤ 动态技法 ---------- */
+function s5(){
+  const c=state.char,isYong=c==='永';
+  const extra=isYong
+   ? `<text x="150" y="152" text-anchor="middle" dominant-baseline="central" font-size="228" style="font-family:var(--f-kai);fill:var(--ios-label3)">永</text>
+      <g id="inkGroup"></g><circle id="inkTip" r="7" style="fill:var(--ios-tint)" opacity="0"/>`:'';
+  return `<div class="ios">${statusBar()}${bar(4,'返回','动态书写技法','永字八法',true)}
+    <div class="ios-body" data-screen="5">
+      <div class="inkstage"><div class="tile">${mizi(isYong?'':c,'var(--f-kai)',{id:'inkSvg',extra:extra,fs:228})}</div></div>
+      ${isYong?`
+      <div class="inkcap"><span class="big" id="inkName">侧</span><span class="sm" id="inkLb">点 · 第 1 / 8 段</span></div>
+      <div class="prog"><i id="inkProg"></i></div>
+      <div class="ctlrow">
+        <button class="btn soft" data-act="play" id="bPlay" style="flex:1">${state.playing?I.pause+' 暂停':I.play+' 播放'}</button>
+        <div class="segctl">
+          <button data-speed="0.5" class="${state.speed===0.5?'on':''}">0.5×</button>
+          <button data-speed="1" class="${state.speed===1?'on':''}">1×</button>
+          <button data-speed="2" class="${state.speed===2?'on':''}">2×</button>
+        </div>
+        <button class="btn soft" data-act="replay" style="flex:.7">${I.replay}</button>
+      </div>
+      <div class="ios-sec">
+        <div class="h"><span>笔法讲解</span><span style="font-weight:400">点任意一段跳转</span></div>
+        <div class="card" id="steps">
+          ${YONG.map((s,i)=>`<button class="step" data-seg="${i}"><span class="k">${s.k}</span><span class="tx"><b>${s.lb} · 第 ${i+1} 段</b><i>${s.t}</i></span></button>`).join('')}
+        </div>
+      </div>
+      <div style="height:26px"></div>`
+      :`<div class="card" style="margin-top:16px"><div class="pad"><p>动态技法演示目前只内置「永」字（永字八法）。</p></div>
+        <button class="row" data-char="永" style="border-top:.5px solid var(--ios-sep)"><span class="ico">${I.play}</span><span class="tx"><b>回到「永」字</b></span><span class="chev">${I.chev}</span></button></div>`}
+    </div>
+    <div class="ios-home"></div>
+  </div>`;
+}
+const SCREENS=[null,s1,s2,s3,s4,s5];
+const CAPS=['','① 品牌首页','② 搜索','③ 单字页','④ 单字墙','⑤ 动态技法'];
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const st=document.getElementById('stage');
+  const mem={};
+  document.querySelectorAll('.ios-body').forEach(b=>{mem[b.dataset.screen]=b.scrollTop;});
+  st.className='stage'+(state.mode==='overview'?' overview':'');
+  const list=state.mode==='overview'?[1,2,3,4,5]:[state.screen];
+  let html='<div class="frames">';
+  list.forEach(n=>{html+=`<div class="frame"><div class="cap"><b>${CAPS[n]}</b></div><div class="phone">${SCREENS[n]()}</div></div>`;});
+  html+='</div>';
+  if(state.mode==='overview'){
+    html+=`<div class="foot"><ul>
+      <li>五屏均为 iOS 设计语言；默认浅色，右上角可切深色 / 跟随系统。</li>
+      <li>演示数据内置 8 个字，动态技法只内置「永」字；单字墙字体为系统字体占位。</li>
+    </ul></div>`;
+  }
+  st.innerHTML=html;
+  document.querySelectorAll('.ios-body').forEach(b=>{
+    const n=b.dataset.screen;
+    if(mem[n]!==undefined)b.scrollTop=mem[n];
+    if(n==='2')b.addEventListener('scroll',()=>b.parentElement.classList.toggle('scrolled',b.scrollTop>28));
+  });
+  const q=document.getElementById('q');
+  if(q)q.addEventListener('input',()=>{state.q=q.value;document.getElementById('iosSearch').classList.toggle('filled',q.value.trim().length>0);});
+  mountInk();
+}
+
+/* ---------- ⑤ 动态笔迹 ---------- */
+let raf=null,ink=null;
+function unmountInk(){if(raf){cancelAnimationFrame(raf);raf=null;}ink=null;}
+function mountInk(){
+  unmountInk();
+  const svg=document.getElementById('inkSvg');
+  if(!svg)return;
+  const g=svg.querySelector('#inkGroup'),tip=svg.querySelector('#inkTip');
+  const segs=YONG.map(s=>{
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('d',s.d);svg.appendChild(p);
+    const L=p.getTotalLength();
+    const n=Math.max(10,Math.round(L/2.2));
+    const pts=[];
+    for(let i=0;i<=n;i++){const t=i/n,pt=p.getPointAtLength(L*t);pts.push({x:pt.x,y:pt.y,r:s.w*PROF[s.p](t)/2});}
+    svg.removeChild(p);
+    return Object.assign({},s,{L:L,pts:pts,dur:Math.min(1.15,Math.max(0.42,L/150)),shown:0});
+  });
+  const GAP=0.3,TAIL=1.8;
+  let acc=0;segs.forEach(s=>{s.start=acc;acc+=s.dur+GAP;});
+  ink={svg,g,tip,segs,total:acc-GAP+TAIL,elapsed:0,last:performance.now(),cur:-1};
+  raf=requestAnimationFrame(tick);
+}
+function resetInk(){ink.g.innerHTML='';ink.segs.forEach(s=>s.shown=0);ink.cur=-1;}
+function drawAll(t){
+  const {segs,g}=ink;
+  segs.forEach(s=>{
+    const prog=Math.max(0,Math.min(1,(t-s.start)/s.dur));
+    const target=Math.round(prog*(s.pts.length-1));
+    while(s.shown<target){const p=s.pts[s.shown];const c=document.createElementNS(NS,'circle');
+      c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1));c.setAttribute('r',p.r.toFixed(2));
+      c.style.fill='var(--ios-label)';g.appendChild(c);s.shown++;}
+  });
+}
+function setCur(i){
+  if(ink.cur===i)return;
+  ink.cur=i;
+  document.querySelectorAll('#steps .step').forEach((el,k)=>el.classList.toggle('on',k===i));
+  const nm=document.getElementById('inkName'),lb=document.getElementById('inkLb');
+  if(i<0){if(nm)nm.textContent='·';if(lb)lb.textContent='完成 · 即将重播';ink.tip.setAttribute('opacity','0');return;}
+  const s=ink.segs[i];
+  if(nm)nm.textContent=s.k;
+  if(lb)lb.textContent=s.lb+' · 第 '+(i+1)+' / '+ink.segs.length+' 段';
+}
+function tick(now){
+  if(!ink)return;
+  const dt=Math.min(0.05,(now-ink.last)/1000);ink.last=now;
+  if(state.playing){ink.elapsed+=dt*state.speed;if(ink.elapsed>ink.total){ink.elapsed=0;resetInk();}}
+  const t=ink.elapsed;
+  drawAll(t);
+  let cur=-1;
+  for(let i=0;i<ink.segs.length;i++){const s=ink.segs[i];if(t>=s.start&&t<s.start+s.dur){cur=i;
+    const prog=(t-s.start)/s.dur,p=s.pts[Math.round(prog*(s.pts.length-1))];
+    ink.tip.setAttribute('cx',p.x.toFixed(1));ink.tip.setAttribute('cy',p.y.toFixed(1));ink.tip.setAttribute('opacity','0.85');break;}}
+  const lastSeg=ink.segs[ink.segs.length-1];
+  if(cur<0&&t>=lastSeg.start+lastSeg.dur)setCur(-1);else setCur(cur);
+  const pr=document.getElementById('inkProg');
+  if(pr)pr.style.width=Math.min(100,(t/ink.total)*100).toFixed(1)+'%';
+  raf=requestAnimationFrame(tick);
+}
+function jumpTo(i){if(!ink)return;resetInk();ink.elapsed=ink.segs[i].start;state.playing=true;syncPlayBtn();}
+function syncPlayBtn(){const b=document.getElementById('bPlay');if(b)b.innerHTML=state.playing?I.pause+' 暂停':I.play+' 播放';}
+function syncSpeedBtns(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('on',+b.dataset.speed===state.speed));}
+function pushRecent(c){state.recent=[c].concat(state.recent.filter(x=>x!==c)).slice(0,8);}
+/* 语音读字：浏览器 Web Speech 合成，读单字；正式版建议接真人发音或权威读音库 */
+function speak(){
+  const btn=document.getElementById('tts');
+  if(!('speechSynthesis' in window)){alert('当前环境不支持语音合成，演示仅保留按钮。');return;}
+  try{window.speechSynthesis.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(state.char);
+  u.lang='zh-CN';u.rate=.8;u.pitch=1;
+  const off=()=>{if(btn)btn.classList.remove('on');};
+  u.onstart=()=>{if(btn)btn.classList.add('on');};
+  u.onend=off;u.onerror=off;
+  window.speechSynthesis.speak(u);
+}
+function doSearch(){
+  const v=(document.getElementById('q').value||'').trim();
+  if(!v)return;
+  state.char=v[0];state.q=state.char;state.style='kai';state.wallFilter='all';
+  pushRecent(state.char);state.screen=3;render();
+}
+
+/* ---------- 交互 ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-char],[data-style],[data-filter],[data-act],[data-seg],[data-speed],[data-theme],[data-mode]');
+  if(!t)return;
+  const d=t.dataset;
+  if(d.theme){document.documentElement.setAttribute('data-theme',d.theme);
+    document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===d.theme));return;}
+  if(d.mode){state.mode=d.mode;
+    document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===d.mode));render();return;}
+  if(d.go){state.screen=+d.go;render();return;}
+  if(d.char){state.char=d.char;state.q=d.char;state.style='kai';state.wallFilter='all';pushRecent(d.char);state.screen=3;render();return;}
+  if(d.style){state.style=d.style;render();return;}
+  if(d.filter){state.wallFilter=d.filter;render();return;}
+  if(d.seg!==undefined){jumpTo(+d.seg);return;}
+  if(d.speed){state.speed=+d.speed;syncSpeedBtns();return;}
+  if(d.act==='play'){state.playing=!state.playing;syncPlayBtn();return;}
+  if(d.act==='replay'){if(ink){resetInk();ink.elapsed=0;state.playing=true;syncPlayBtn();}return;}
+  if(d.act==='search'){doSearch();return;}
+  if(d.act==='tts'){speak();return;}
+  if(d.act==='clear'){state.q='';render();const q=document.getElementById('q');if(q)q.focus();return;}
+  if(d.act==='clearRecent'){state.recent=[];render();return;}
+  if(d.act==='cam'){alert('拍照识字：演示原型未接 OCR。');return;}
+  if(d.act==='community'){alert('书友社区：入口已就位，社区页可作为下一屏设计。');return;}
+  if(d.act==='upload'){alert('上传「'+state.char+'」字作品：演示原型未接存储。');return;}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')doSearch();});
+
+render();
+</script>
+</body>
+</html>
