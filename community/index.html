@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<!--
+  吉雅书法字典 · 书友社区（UI 原型，阶段一「画皮」）
+  外壳、设计令牌、通用组件与偏好持久化复制自上一级的 ../index.html（2026-12-25），
+  两边保持一致：改令牌或外壳样式时，两处都要改。
+  首页布局按用户 2026-12-25 的手绘草图：顶栏 + 搜索胶囊（相机=拍照搜字）+ 签到行 + 作品流 + 底部五 tab。
+  本文件零依赖、可直接双击打开；数据为演示用假数据。
+-->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>吉雅书法字典 · 书友社区原型</title>
+<script>
+/* 首屏防闪烁：先按已存偏好套用主题 / 字号 / 动效，脚本就绪后由 pref.apply() 接管 */
+(function(){
+  try{
+    var g=function(k){var v=window.localStorage.getItem(k);return v?JSON.parse(v):null;};
+    var el=document.documentElement,t=g('jiya.theme');
+    if(t==='light'||t==='dark'||t==='auto')el.setAttribute('data-theme',t);
+    var f=+g('jiya.fs');if(f===1||f===1.15||f===1.3)el.style.setProperty('--fs',String(f));
+    var m=g('jiya.motion');
+    var red=m==='reduce'||(m!=='auto'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    el.setAttribute('data-motion',red?'reduce':'auto');
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  color-scheme:light dark;
+  --f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --f-kai:"Kaiti SC","STKaiti","楷体-简","KaiTi","Songti SC",serif;
+  --f-xing:"Xingkai SC","行楷-简","STXingkai","Kaiti SC",serif;
+  --f-li:"Libian SC","隶变-简","Baoli SC","Songti SC",serif;
+  --f-cao:"Hannotate SC","翩翩体-简","HanziPen SC","Xingkai SC",serif;
+  --f-song:"Jiya Rare Han","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+
+  --ios-bg:#ffffff;
+  --ios-card:#f2f2f7;
+  --ios-card2:#ffffff;
+  --ios-fill:rgba(118,118,128,.12);
+  --ios-fill2:rgba(118,118,128,.2);
+  --ios-label:#000000;
+  --ios-label2:rgba(60,60,67,.76);
+  --ios-label3:rgba(60,60,67,.58);
+  --ios-sep:rgba(60,60,67,.16);
+  --ios-tint:#aa4139;
+  --ios-tint-soft:rgba(170,65,57,.10);
+  --ios-on-tint:#ffffff;
+  --fs:1;
+  --ios-bar:rgba(255,255,255,.8);
+  --ios-seg-track:rgba(118,118,128,.12);
+  --ios-seg-on:#ffffff;
+  --ios-shadow:0 1px 3px rgba(0,0,0,.12),0 0 1px rgba(0,0,0,.08);
+  --ios-scrim:rgba(0,0,0,.14);          --pw:390px; --ph:844px; --pr:52px; --s:1;
+}
+html[data-theme="dark"]{
+  --ios-bg:#000000;
+  --ios-card:#1c1c1e;
+  --ios-card2:#2c2c2e;
+  --ios-fill:rgba(118,118,128,.24);
+  --ios-fill2:rgba(118,118,128,.36);
+  --ios-label:#ffffff;
+  --ios-label2:rgba(235,235,245,.62);
+  --ios-label3:rgba(235,235,245,.42);
+  --ios-sep:rgba(84,84,88,.6);
+  --ios-tint:#ff6b5e;
+  --ios-tint-soft:rgba(255,107,94,.18);
+  --ios-on-tint:#1c1c1e;
+  --ios-bar:rgba(0,0,0,.72);
+  --ios-seg-track:rgba(118,118,128,.24);
+  --ios-seg-on:#636366;
+  --ios-shadow:0 1px 3px rgba(0,0,0,.4);
+  --ios-scrim:rgba(0,0,0,.40);
+}
+@media (prefers-color-scheme:dark){
+  html[data-theme="auto"]{
+    --ios-bg:#000000;
+    --ios-card:#1c1c1e;
+    --ios-card2:#2c2c2e;
+    --ios-fill:rgba(118,118,128,.24);
+    --ios-fill2:rgba(118,118,128,.36);
+    --ios-label:#ffffff;
+    --ios-label2:rgba(235,235,245,.62);
+    --ios-label3:rgba(235,235,245,.42);
+    --ios-sep:rgba(84,84,88,.6);
+    --ios-tint:#ff6b5e;
+    --ios-tint-soft:rgba(255,107,94,.18);
+    --ios-on-tint:#1c1c1e;
+    --ios-bar:rgba(0,0,0,.72);
+    --ios-seg-track:rgba(118,118,128,.24);
+    --ios-seg-on:#636366;
+    --ios-shadow:0 1px 3px rgba(0,0,0,.4);
+    --ios-scrim:rgba(0,0,0,.40);
+  }
+}
+.phone :focus-visible{outline:2px solid var(--ios-tint);outline-offset:2px;border-radius:6px}
+.topbar :focus-visible{outline:2px solid #ff6b5e;outline-offset:2px;border-radius:6px}
+.phone button:focus:not(:focus-visible){outline:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-motion="reduce"] *::after{
+  transition:none!important;animation:none!important;scroll-behavior:auto!important}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#17171a;color:#e9e6e0;font-family:var(--f-ui);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;background:none;border:0;outline:0}
+.topbar{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid #2a2a2e;flex-wrap:wrap}
+.topbar .ttl{font-size:15px;font-weight:500}
+.topbar .sub{font-size:12px;color:#8f8b84}
+.seg2{display:flex;background:#222226;border-radius:9px;padding:3px;margin-left:auto}
+.seg2 button{padding:6px 13px;border-radius:7px;font-size:13px;color:#a9a59e}
+.seg2 button.on{background:#3a3a40;color:#fff}
+.stage{padding:34px 24px 40px}
+.frames{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.frame{width:calc(var(--pw)*var(--s));height:calc(var(--ph)*var(--s));position:relative}
+.frame .cap{position:absolute;top:-24px;left:0;right:0;font-size:12px;color:#8f8b84}
+.frame .cap b{color:#c9c4bb;font-weight:500}
+.phone{width:var(--pw);height:var(--ph);background:var(--ios-bg);border-radius:var(--pr);
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 0 9px #0b0b0d,0 0 0 10px rgba(255,255,255,.1),0 24px 60px rgba(0,0,0,.55);
+  overflow:hidden;display:flex;flex-direction:column;transform:scale(var(--s));transform-origin:top left;position:relative}
+.overview{--s:.55}
+.foot{max-width:1000px;margin:34px auto 0;padding:16px 18px;border:1px solid #2c2c31;border-radius:12px;background:#1d1d21}
+.foot li{font-size:12px;color:#9b968d;margin-left:16px;margin-bottom:4px}
+.ios{flex:1;display:flex;flex-direction:column;background:var(--ios-bg);color:var(--ios-label);position:relative;min-height:0}
+.ios-status{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:calc(15px * var(--fs));font-weight:600;letter-spacing:-.2px}
+.ios-status .island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:34px;border-radius:20px;background:#000}
+.ios-status .ic{display:flex;align-items:center;gap:6px}
+.ios-body{flex:1;overflow:auto;padding:0 20px;min-height:0}
+.ios-body::-webkit-scrollbar{width:0}
+.ios-home{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ios-label3)}
+.ios-bar{min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;
+  background:var(--ios-bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--ios-sep);position:relative;z-index:5}
+.ios-bar .bk{display:flex;align-items:center;gap:2px;font-size:calc(17px * var(--fs));color:var(--ios-tint);min-width:64px;letter-spacing:-.2px}
+.ios-bar .bk:active{opacity:.45}
+.ios-bar .ttl{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(17px * var(--fs));font-weight:600;letter-spacing:-.3px;white-space:nowrap}
+.ios-bar .rt{margin-left:auto;min-width:64px;text-align:right;font-size:calc(17px * var(--fs));color:var(--ios-tint);letter-spacing:-.2px}
+.ios-bar button.rt{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:36px}
+.ios-bar button.rt:active{opacity:.45}
+.ios-bar .rt.muted{color:var(--ios-label2);font-size:calc(13px * var(--fs))}
+.ios-bar .rt:disabled{opacity:.4}
+.card{background:var(--ios-card);border-radius:14px;overflow:hidden}
+.card+.card{margin-top:10px}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;transition:background .12s ease}
+.row:active{background:var(--ios-fill)}
+.row+.row{border-top:.5px solid var(--ios-sep)}
+.row .ico{width:34px;height:34px;border-radius:9px;background:var(--ios-tint-soft);color:var(--ios-tint);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.row .tx b{font-size:calc(17px * var(--fs));font-weight:500;letter-spacing:-.2px}
+.row .tx i{font-style:normal;font-size:calc(13px * var(--fs));color:var(--ios-label2);line-height:1.45}
+.row .chev{color:var(--ios-label3);flex:none}
+.row .val{font-size:calc(17px * var(--fs));color:var(--ios-label2);flex:none}
+.pill{min-height:34px;padding:5px 16px;border-radius:17px;background:var(--ios-fill);font-size:calc(15px * var(--fs));letter-spacing:-.1px;
+  color:var(--ios-label);transition:transform .12s ease,background .12s ease}
+.pill:active{transform:scale(.96);background:var(--ios-fill2)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.empty{font-size:calc(13px * var(--fs));color:var(--ios-label2);padding:6px 2px}
+.btn{min-height:50px;padding:8px 12px;border-radius:14px;background:var(--ios-tint);color:var(--ios-on-tint);font-size:calc(17px * var(--fs));font-weight:600;letter-spacing:-.2px;
+  width:100%;transition:transform .12s ease,opacity .15s ease}
+.btn:active{transform:scale(.98);opacity:.85}
+.btn.soft{background:var(--ios-tint-soft);color:var(--ios-tint)}
+.segctl{display:flex;background:var(--ios-seg-track);border-radius:10px;padding:2px;gap:2px}
+.segctl button{flex:1;min-height:32px;padding:4px 6px;border-radius:8px;font-size:calc(14px * var(--fs));font-weight:500;color:var(--ios-label);transition:background .15s ease}
+.segctl button.on{background:var(--ios-seg-on);box-shadow:var(--ios-shadow)}
+
+/* ============ 社区：通用 ============ */
+/* 顶栏左边的「‹ 字典」是跨文件链接，不是按钮 */
+.ios-bar a.bk{text-decoration:none}
+.foot-note{text-align:center;font-size:calc(12px * var(--fs));color:var(--ios-label2);padding:16px 0 26px}
+.hint{font-size:calc(12px * var(--fs));color:var(--ios-label2);padding:4px 4px 12px;line-height:1.5}
+.res{font-size:calc(13px * var(--fs));color:var(--ios-label2);padding:2px 2px 10px}
+
+/* 头像：昵称首字，tint-soft 底 + tint 字（对比度已审计） */
+.av{width:22px;height:22px;border-radius:50%;background:var(--ios-tint-soft);color:var(--ios-tint);
+  font-size:calc(12px * var(--fs));font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* ============ ① 社区首页（按草图）============ */
+/* 搜索胶囊：文字输入 + 清除 + 相机（拍照搜字）+ 放大镜（装饰） */
+.searchbar{display:flex;align-items:center;gap:4px;min-height:44px;margin:8px 0 10px;padding:0 6px 0 14px;
+  border-radius:22px;background:var(--ios-fill)}
+.searchbar input{flex:1;min-width:0;font-size:calc(16px * var(--fs));color:var(--ios-label)}
+.searchbar input::placeholder{color:var(--ios-label2)}
+.sb-ic{flex:none;width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:var(--ios-label2)}
+button.sb-ic{color:var(--ios-tint)}
+button.sb-ic:active{background:var(--ios-fill2)}
+button.sb-ic:disabled{opacity:.35}
+
+/* 签到行：头像（进我的）+ 今日一字 + 连续天数 + 签到按钮 */
+.checkin{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--ios-card);margin-bottom:10px}
+.checkin .me{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ios-tint-soft);color:var(--ios-tint);
+  font-size:calc(17px * var(--fs));font-weight:600;display:flex;align-items:center;justify-content:center}
+.checkin .ck-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left}
+.checkin .ck-tx b{font-size:calc(15px * var(--fs));font-weight:600;color:var(--ios-label)}
+.checkin .ck-tx i{font-style:normal;font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+.ck-btn{flex:none;min-height:34px;padding:6px 16px;border-radius:17px;background:var(--ios-tint);color:var(--ios-on-tint);
+  font-size:calc(14px * var(--fs));font-weight:600}
+.ck-btn.on{background:var(--ios-fill);color:var(--ios-label2)}
+
+/* 筛选入口按钮：显示当前筛选 */
+.catbtn{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;margin:0 0 10px;padding:8px 12px;
+  border-radius:12px;background:var(--ios-fill);color:var(--ios-label);font-size:calc(14px * var(--fs));text-align:left}
+.catbtn .cv{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catbtn .chev{color:var(--ios-label3);flex:none}
+.catbtn.on{background:var(--ios-tint-soft);color:var(--ios-tint)}
+.catbtn.on .chev{color:var(--ios-tint)}
+.catbtn:active{opacity:.7}
+
+/* 两列瀑布流：JS 按累计高度分发到两列，这里只管排版 */
+.masonry{display:flex;gap:10px;align-items:flex-start}
+.masonry .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.pcard{display:block;width:100%;text-align:left;background:var(--ios-card);border-radius:14px;overflow:hidden}
+.pcard:active{opacity:.85}
+.pcard .artwrap{display:block;position:relative}
+.pcard .art{display:block;width:100%;height:auto}
+.pcard .ch{position:absolute;left:8px;top:8px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;
+  background:rgba(255,255,255,.86);color:#1a1a1a;font-family:var(--f-kai);font-size:calc(15px * var(--fs));
+  display:flex;align-items:center;justify-content:center}
+/* 卡片右上角「今日」角标（压在作品图上，写死深底白字：照片不跟主题走） */
+.pcard .badge{position:absolute;right:8px;top:8px;height:22px;padding:0 8px;border-radius:11px;
+  background:rgba(0,0,0,.62);color:#ffffff;font-size:calc(12px * var(--fs));
+  display:flex;align-items:center;justify-content:center}
+.pcard .meta{display:flex;align-items:center;gap:8px;padding:8px 10px 10px}
+.pcard .nm{flex:1;min-width:0;font-size:calc(13px * var(--fs));color:var(--ios-label);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .lk{display:flex;align-items:center;gap:3px;font-size:calc(13px * var(--fs));color:var(--ios-label2);flex:none}
+.pcard .lk.on{color:var(--ios-tint)}
+.empty-block{padding:40px 0;text-align:center;font-size:calc(14px * var(--fs));color:var(--ios-label2)}
+
+/* 底部五 tab：点赞最多 / 最新 / 我的（中间凸起）/ 消息 / 我关注的 */
+.tabbar{flex:none;display:flex;align-items:flex-end;gap:2px;padding:6px 6px 20px;background:var(--ios-bar);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--ios-sep);position:relative;z-index:5}
+.tb{flex:1;min-width:0;min-height:40px;padding:8px 2px;border-radius:12px;font-size:calc(13px * var(--fs));
+  color:var(--ios-label2);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px}
+.tb.on{color:var(--ios-tint);font-weight:600}
+.tb.mid{margin-top:-14px;padding-top:14px;min-height:54px;border-radius:16px 16px 0 0;background:var(--ios-card)}
+.tb .dot{flex:none;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ios-tint);
+  color:var(--ios-on-tint);font-size:calc(11px * var(--fs));font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center}
+
+/* ============ ② 作品详情 ============ */
+.detail{padding-bottom:78px}                 /* 给底部固定的评论条让位 */
+.art-full{display:block;width:100%;height:auto;border-radius:14px}
+.pauthor{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
+.pauthor .av{width:38px;height:38px;font-size:calc(16px * var(--fs))}
+.pauthor .who{flex:1;min-width:0}
+.pauthor .nm,.pauthor .tm{display:block}
+.pauthor .nm{font-size:calc(15px * var(--fs));font-weight:600;color:var(--ios-label)}
+.pauthor .tm{font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+.fbtn{flex:none;min-height:32px;padding:6px 16px;border-radius:16px;background:var(--ios-tint);
+  color:var(--ios-on-tint);font-size:calc(14px * var(--fs));font-weight:600}
+.fbtn.on{background:var(--ios-fill);color:var(--ios-label)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tag{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:4px 10px;border-radius:14px;
+  background:var(--ios-fill);color:var(--ios-label);font-size:calc(13px * var(--fs))}
+.tag .k{font-family:var(--f-kai);font-size:calc(15px * var(--fs));color:var(--ios-tint)}
+.caption{font-size:calc(15px * var(--fs));color:var(--ios-label);line-height:1.6;margin:10px 0 12px}
+.acts{display:flex;gap:20px;padding:8px 0;border-top:.5px solid var(--ios-sep);border-bottom:.5px solid var(--ios-sep)}
+.act{display:flex;align-items:center;gap:5px;min-height:32px;font-size:calc(14px * var(--fs));color:var(--ios-label2)}
+.act.on{color:var(--ios-tint)}
+.cmt{display:flex;gap:10px;padding:10px 0}
+.cmt+.cmt{border-top:.5px solid var(--ios-sep)}
+.cmt .bd{flex:1;min-width:0}
+.cmt .nm,.cmt .tx,.cmt .tm{display:block}
+.cmt .nm{font-size:calc(13px * var(--fs));color:var(--ios-label2)}
+.cmt .tx{font-size:calc(15px * var(--fs));color:var(--ios-label);line-height:1.5;margin-top:2px}
+.cmt .tm{font-size:calc(12px * var(--fs));color:var(--ios-label2);margin-top:2px}
+.cbar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;
+  padding:8px 14px 24px;background:var(--ios-bar);backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--ios-sep)}
+.cbar input{flex:1;min-width:0;min-height:36px;border-radius:18px;background:var(--ios-fill);padding:0 14px;
+  font-size:calc(15px * var(--fs));color:var(--ios-label)}
+.cbar input::placeholder{color:var(--ios-label2)}
+.cbar .send{flex:none;min-height:36px;padding:0 16px;border-radius:18px;background:var(--ios-tint);
+  color:var(--ios-on-tint);font-size:calc(15px * var(--fs));font-weight:600}
+.cbar .send:disabled{opacity:.4}
+
+/* ============ ③ 发布作品 ============ */
+.pick .ph{aspect-ratio:4/3;border-radius:14px;background:var(--ios-fill);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;color:var(--ios-label2);font-size:calc(14px * var(--fs))}
+.pick .ph b{color:var(--ios-tint);font-weight:600}
+.pick img{display:block;width:100%;height:auto;border-radius:14px}
+.field{margin-top:16px}
+.field .lb{font-size:calc(13px * var(--fs));color:var(--ios-label2);margin-bottom:6px}
+.field input,.field textarea{width:100%;border-radius:12px;background:var(--ios-fill);padding:10px 12px;
+  font-size:calc(15px * var(--fs));color:var(--ios-label)}
+.field textarea{min-height:92px;resize:none;line-height:1.5}
+.pickers{display:flex;flex-wrap:wrap;gap:8px}
+.pickers .pill.on{background:var(--ios-tint);color:var(--ios-on-tint)}
+
+/* ============ ⑤ 我的 ============ */
+.me-card{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:14px;background:var(--ios-card);margin-top:8px}
+.me-card .av{width:52px;height:52px;font-size:calc(22px * var(--fs))}
+.me-card .me-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.me-card .me-tx b{font-size:calc(18px * var(--fs));font-weight:600;color:var(--ios-label)}
+.me-card .me-tx i{font-style:normal;font-size:calc(13px * var(--fs));color:var(--ios-label2)}
+.stat3{display:flex;gap:10px;margin:10px 0}
+.stat3 button{flex:1;min-width:0;padding:12px 6px;border-radius:14px;background:var(--ios-card);
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat3 b{font-size:calc(20px * var(--fs));font-weight:600;color:var(--ios-label)}
+.stat3 i{font-style:normal;font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+.me-list .row .tx b{font-size:calc(16px * var(--fs))}
+
+/* ============ ⑥ 消息 ============ */
+.ntf{align-items:flex-start}
+.ntf .av{margin-top:2px}
+.ntf .tx b{font-size:calc(15px * var(--fs));font-weight:500;color:var(--ios-label)}
+.ntf .tx i{font-size:calc(13px * var(--fs));color:var(--ios-label2)}
+.ntf .tm{flex:none;font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+.ntf.unread{background:var(--ios-tint-soft)}
+
+/* ============ 底部面板（筛选 / 拍照搜字 / 设置 共用）============ */
+.sheet-mask{position:absolute;left:0;right:0;top:0;bottom:0;z-index:20;background:var(--ios-scrim)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:78%;display:flex;flex-direction:column;
+  background:var(--ios-bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.sheet:focus{outline:none}
+.sheet-handle{flex:none;width:38px;height:5px;border-radius:3px;background:var(--ios-fill2);margin:8px auto 2px}
+.sheet-h{flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 10px;border-bottom:.5px solid var(--ios-sep)}
+.sheet-h h2{flex:1;min-width:0;text-align:center;font-size:calc(17px * var(--fs));font-weight:600;color:var(--ios-label);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-h button{flex:none;min-width:56px;font-size:calc(16px * var(--fs));color:var(--ios-tint)}
+.sheet-h button:first-child{text-align:left}
+.sheet-h button:last-child{text-align:right}
+.sheet-h .ph{min-width:56px}
+.sheet-b{flex:1;overflow:auto;padding:6px 8px 26px}
+.srow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 12px;border-radius:12px;text-align:left}
+.srow:active{background:var(--ios-fill)}
+.srow .sn{flex:1;min-width:0;font-size:calc(16px * var(--fs));color:var(--ios-label)}
+.srow .sc{flex:none;font-size:calc(13px * var(--fs));color:var(--ios-label2)}
+.srow .chev{color:var(--ios-label3);flex:none}
+.srow[aria-pressed="true"] .sn{color:var(--ios-tint);font-weight:600}
+.setrow{padding:10px 4px}
+.setrow .lb{font-size:calc(13px * var(--fs));color:var(--ios-label2);margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="ttl">吉雅书法字典 · 书友社区原型</div>
+    <div class="sub">阶段一「画皮」· 首页按手绘草图 · 数据为演示假数据 · 主题 / 字号 / 动效与字典共用同一套偏好</div>
+  </div>
+  <div class="seg2" id="themeSeg" role="group" aria-label="外观">
+    <button data-theme="light">浅色</button>
+    <button data-theme="dark">深色</button>
+    <button data-theme="auto">跟随系统</button>
+  </div>
+  <div class="seg2" id="modeSeg" role="group" aria-label="预览模式">
+    <button data-mode="single" class="on">单屏走查</button>
+    <button data-mode="overview">全部屏</button>
+  </div>
+  <div class="seg2" id="fsSeg" role="group" aria-label="字号">
+    <button data-fs="1">标准</button>
+    <button data-fs="1.15">大</button>
+    <button data-fs="1.3">特大</button>
+  </div>
+  <div class="seg2" id="motionSeg" role="group" aria-label="动效">
+    <button data-motion="auto">动效开</button>
+    <button data-motion="reduce">减少动效</button>
+  </div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<script>
+/* ---------- 图标（自绘，仿 SF Symbols；与字典原型同一套） ---------- */
+const I={
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ camera:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H7l1.4-2.1A1.5 1.5 0 0 1 9.7 3h4.6a1.5 1.5 0 0 1 1.3.9L17 6h1.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+ gear:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="6.6"/><path d="M12 1.6v2.6M12 19.8v2.6M1.6 12h2.6M19.8 12h2.6M17.52 17.52l1.83 1.83M6.48 17.52l1.83-1.83M17.52 6.48l1.83-1.83M6.48 6.48l1.83 1.83"/></svg>',
+ clear:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.5 12.1-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1 1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1Z"/></svg>',
+ signal:'<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>',
+ wifi:'<svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"/><path d="M4.2 6.9a6.2 6.2 0 0 1 8.6 0"/><circle cx="8.5" cy="9.9" r="1.1" fill="currentColor" stroke="none"/></svg>',
+ batt:'<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".6" y=".6" width="22.3" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.2" y="2.2" width="19.1" height="8.6" rx="2.3" fill="currentColor"/><path d="M24.6 4.4v4.2a2 2 0 0 0 0-4.2Z" fill="currentColor" fill-opacity=".5"/></svg>',
+};
+/* 社区新增图标（自绘） */
+I.heart='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s-7.4-4.6-7.4-9.9A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.4 2.9c0 5.3-7.4 9.9-7.4 9.9Z"/></svg>';
+I.heartFill='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.4s-7.4-4.6-7.4-9.9A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.4 2.9c0 5.3-7.4 9.9-7.4 9.9Z"/></svg>';
+I.comment='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.6a7.4 7.4 0 0 1-11 6.4L4.2 19.6l1.4-4.5A7.4 7.4 0 1 1 20 11.6Z"/></svg>';
+I.search='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.6 4.6"/></svg>';
+
+/* ---------- 本地存储（社区只用外观偏好这一组键，不存搜索历史） ---------- */
+const LS={theme:'jiya.theme',fs:'jiya.fs',motion:'jiya.motion'};
+function lsGet(key){
+  try{const raw=window.localStorage.getItem(key);return raw?JSON.parse(raw):null;}
+  catch(e){return null;}                       // 隐私模式 / JSON 损坏 → 当作没有
+}
+function lsSet(key,val){
+  try{window.localStorage.setItem(key,JSON.stringify(val));return true;}
+  catch(e){return false;}                      // 配额满 / 被禁用 → 只影响持久化，不阻塞
+}
+
+/* ---------- 外观偏好：主题 / 字号 / 动效（与字典共用同一组 localStorage 键） ---------- */
+const FS_STEPS=[1,1.15,1.3];
+const mqReduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+const pref={
+  theme:'light',fs:1,motion:'auto',
+  load(){
+    const t=lsGet(LS.theme);  if(t==='light'||t==='dark'||t==='auto')this.theme=t;
+    const f=+lsGet(LS.fs);    if(FS_STEPS.indexOf(f)>=0)this.fs=f;
+    const m=lsGet(LS.motion); if(m==='auto'||m==='reduce')this.motion=m;
+  },
+  reduce(){return this.motion==='reduce'||(this.motion==='auto'&&!!(mqReduce&&mqReduce.matches));},
+  apply(){
+    const el=document.documentElement;
+    el.setAttribute('data-theme',this.theme);
+    el.style.setProperty('--fs',String(this.fs));
+    el.setAttribute('data-motion',this.reduce()?'reduce':'auto');
+    // 同步页面上所有同组按钮：顶栏（预览用）和 我的 → 设置面板要保持一致
+    const sync=(sel,on)=>document.querySelectorAll(sel).forEach(b=>{
+      const v=on(b);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false');
+    });
+    sync('button[data-theme]',b=>b.dataset.theme===this.theme);
+    sync('button[data-fs]',b=>+b.dataset.fs===this.fs);
+    sync('button[data-motion]',b=>b.dataset.motion===this.motion);
+  },
+  set(k,v){this[k]=v;lsSet(LS[k],v);this.apply();}
+};
+pref.load();
+if(mqReduce&&mqReduce.addEventListener)mqReduce.addEventListener('change',()=>{if(pref.motion==='auto')pref.apply();});
+
+/* ---------- 读屏后处理：装饰图标隐藏、分段控件报出按下状态 ----------
+   作品图（role="img"）是内容不是装饰，必须留着 aria-label，不能一起藏掉 */
+function a11yPass(){
+  document.querySelectorAll('.phone svg:not([role="img"])').forEach(s=>s.setAttribute('aria-hidden','true'));
+  document.querySelectorAll('.phone .segctl button,.topbar .seg2 button').forEach(b=>
+    b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false'));
+}
+
+/* ---------- 外壳 ---------- */
+function statusBar(){
+  return `<div class="ios-status" aria-hidden="true"><span>9:41</span><div class="island"></div><span class="ic">${I.signal}${I.wifi}${I.batt}</span></div>`;
+}
+function bar(backTo,backLabel,title,right,rightMuted,rightAct){
+  const rt=rightAct?`<button class="rt" data-act="${rightAct}">${right}</button>`
+    :`<span class="rt ${rightMuted?'muted':''}">${right||''}</span>`;
+  return `<div class="ios-bar">
+    <button class="bk" data-go="${backTo}">${I.back}<span>${backLabel}</span></button>
+    <span class="ttl">${title}</span>${rt}
+  </div>`;
+}
+/* 没有返回按钮的顶栏（我的 / 消息靠底部 tab 切换） */
+function plainBar(title,right,rightAct){
+  const rt=rightAct?`<button class="rt" data-act="${rightAct}">${right}</button>`:`<span class="rt"></span>`;
+  return `<div class="ios-bar"><span class="bk"></span><span class="ttl">${title}</span>${rt}</div>`;
+}
+
+/* ---------- 工具 ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const firstChar=s=>Array.from(String(s||''))[0]||'';
+
+/* ---------- 演示数据（假数据，接后端后整体替换） ----------
+   话题（主题）与书体是两个维度：筛选面板里话题是一级，书体是二级。 */
+const ME='我';
+const TOPICS=['永字八法','楷书入门','每日一字','临帖心得','笔画结构','章法布局'];
+const SCRIPTS=['楷书','行书','隶书','篆书','草书','硬笔'];
+const POSTS=[
+  {id:1,author:'墨池小筑',char:'永',topic:'永字八法',script:'楷书',text:'永',layout:'v',paper:0,likes:128,time:'2 小时前',today:true,
+   caption:'今天把永字八法的「侧」又练了二十遍，起笔还是偏重。'},
+  {id:2,author:'临池不辍',char:'和',topic:'楷书入门',script:'楷书',text:'和为贵',layout:'v',paper:1,likes:86,time:'5 小时前',
+   caption:'颜体「和」字，结构还是松。'},
+  {id:3,author:'一苇',char:'心',topic:'每日一字',script:'行书',text:'心',layout:'h',paper:2,likes:54,time:'昨天',
+   caption:'每日一字 · 心。三点呼应还得再找。'},
+  {id:4,author:'竹雨',char:'春',topic:'楷书入门',script:'楷书',text:'春眠不觉晓',layout:'v',paper:3,likes:41,time:'昨天',
+   caption:'写了两列，纸不够大。'},
+  {id:5,author:'砚边',char:'水',topic:'永字八法',script:'楷书',text:'水',layout:'v',paper:0,likes:37,time:'2 天前',
+   caption:'永字八法的「努」和「趯」都在这一字里。'},
+  {id:6,author:'半亩方塘',char:'风',topic:'临帖心得',script:'隶书',text:'风和日丽',layout:'h',paper:1,likes:29,time:'2 天前',
+   caption:'隶书的波磔还是写不稳。'},
+  {id:7,author:'拾遗',char:'书',topic:'笔画结构',script:'硬笔',text:'书',layout:'v',paper:2,likes:24,time:'3 天前',
+   caption:'硬笔写大字，笔画容易飘。'},
+  {id:8,author:'云起',char:'山',topic:'章法布局',script:'篆书',text:'山高水长',layout:'v',paper:3,likes:19,time:'3 天前',
+   caption:'篆书圆转，第一次写满一张。'}
+];
+const COMMENTS={
+  1:[{who:'临池不辍',tx:'起笔轻一点，笔尖先到位再顿。',tm:'1 小时前'},
+     {who:'一苇',tx:'同感，我也在练这个。',tm:'40 分钟前'}],
+  2:[{who:'墨池小筑',tx:'右边「口」再收一点就稳了。',tm:'3 小时前'}],
+  3:[{who:'竹雨',tx:'三点连起来看，是一条弧线。',tm:'昨天'}]
+};
+const NOTIFS=[
+  {id:1,type:'like',who:'临池不辍',post:1,time:'1 小时前',read:false},
+  {id:2,type:'comment',who:'一苇',post:1,tx:'同感，我也在练这个。',time:'40 分钟前',read:false},
+  {id:3,type:'follow',who:'竹雨',time:'昨天',read:true}
+];
+let nextId=POSTS.reduce((m,p)=>Math.max(m,p.id),0)+1;
+
+const state={mode:'single',screen:1,tab:'hot',q:'',
+  ft:'all',fs:'all',cat:false,catLevel:'topic',catTopic:'',
+  post:1,back:1,list:{kind:'char',char:''},
+  shot:false,shotName:'',settings:false,
+  checked:false,streak:3,
+  liked:new Set([2]),followed:new Set(['墨池小筑','一苇']),
+  draft:{img:'',char:'',topic:TOPICS[0],script:SCRIPTS[0],caption:''}};
+
+/* ---------- 每日一字 ----------
+   字表与算法必须与字典保持一致（jiya-calligraphy/data/manifest.js 的 JIYA_CHARS
+   + index.html 的 dailyChar），否则社区和字典的「今日一字」会对不上。 */
+const DAILY_POOL=['万','上','下','不','与','中','为','也','书','了','云','人','他','以','但','你','兽','华','及','右','和','因','国','土','在','地','大','天','她','如','学','它','家','小','就','山','左','心','我','或','所','方','日','星','春','是','月','有','木','林','果','水','永','江','河','泉','海','湖','溪','火','爱','田','电','的','石','窗','而','花','草','虫','道','都','金','门','雨','雪','雷','风','马','鱼','鸟','龙'];
+function dailyChar(){
+  const n=DAILY_POOL.length;
+  if(!n)return '永';
+  const d=new Date();
+  const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  let h=2166136261;
+  for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619);}
+  return DAILY_POOL[(h>>>0)%n];
+}
+
+/* ---------- 筛选 / 排序 / 计数 ---------- */
+function feedList(){
+  let l=POSTS.slice();
+  if(state.tab==='follow')l=l.filter(p=>state.followed.has(p.author));
+  if(state.ft!=='all')l=l.filter(p=>p.topic===state.ft);
+  if(state.fs!=='all')l=l.filter(p=>p.script===state.fs);
+  const q=state.q.trim();
+  if(q)l=l.filter(p=>p.char.indexOf(q)>=0||p.author.indexOf(q)>=0||p.caption.indexOf(q)>=0);
+  if(state.tab==='new')l.sort((a,b)=>b.id-a.id);              // 最新：id 大 = 新
+  else l.sort((a,b)=>b.likes-a.likes||a.id-b.id);             // 点赞最多（排行）
+  return l;
+}
+const countTopic=t=>POSTS.filter(p=>t==='all'||p.topic===t).length;
+const countScript=(t,s)=>POSTS.filter(p=>(t==='all'||p.topic===t)&&(s==='all'||p.script===s)).length;
+const worksOf=ch=>POSTS.filter(p=>p.char===ch);
+const worksBy=a=>POSTS.filter(p=>p.author===a).length;
+const filtering=()=>state.ft!=='all'||state.fs!=='all';
+function filterLabel(){
+  return (state.ft==='all'?'全部话题':state.ft)+' · '+(state.fs==='all'?'全部书体':state.fs);
+}
+function emptyReason(){
+  const q=state.q.trim();
+  if(q)return `没找到和「${q}」有关的作品 · 换个词试试`;
+  const followedHasPost=POSTS.some(p=>state.followed.has(p.author));
+  if(state.tab==='follow'&&!followedHasPost)return '你关注的人还没发作品 · 去「点赞最多」看看';
+  if(state.ft!=='all'&&state.fs!=='all')return `「${state.ft}」里还没有${state.fs}作品 · 换个筛选`;
+  if(state.ft!=='all')return `「${state.ft}」下还没有作品 · 换个话题或看全部`;
+  if(state.fs!=='all')return `还没有${state.fs}作品 · 换个书体或看全部`;
+  return '还没有作品';
+}
+function masonryHTML(list){
+  return `<div class="masonry">${twoCols(list).map(c=>`<div class="col">${c.map(pcard).join('')}</div>`).join('')}</div>`;
+}
+function feedHTML(){
+  const list=feedList(),q=state.q.trim();
+  const head=q?`<p class="res">「${esc(q)}」找到 ${list.length} 条</p>`:'';
+  return head+(list.length?masonryHTML(list):`<div class="empty-block">${esc(emptyReason())}</div>`);
+}
+
+/* ---------- 作品占位图：宣纸 + 界格 + 楷体字 + 印章（SVG 自绘，无版权问题） ---------- */
+const PAPERS=[
+  {bg:'#f5f0e6',line:'#d8cfbc',ink:'#1a1a1a',seal:'#b3261e'},
+  {bg:'#efe3c6',line:'#d5c6a1',ink:'#26211c',seal:'#a8281f'},
+  {bg:'#e8ece9',line:'#c8d2cd',ink:'#1b2421',seal:'#b3261e'},
+  {bg:'#f2ece0',line:'#dbd1bf',ink:'#201a16',seal:'#9c2b22'}
+];
+function artBox(p){
+  const chars=Array.from(p.text||p.char||'永');
+  const v=p.layout!=='h';                      // 竖排：超过两字分两列，从右往左
+  const cols=v?(chars.length>2?2:1):chars.length;
+  const rows=v?Math.ceil(chars.length/cols):1;
+  return {chars,v,cols,rows,W:36+cols*100,H:36+rows*100+30};
+}
+function artRatio(p){const b=artBox(p);return b.H/b.W;}     // 高/宽，瀑布流按它累计列高
+function art(p){
+  const P=PAPERS[(p.paper||0)%PAPERS.length],b=artBox(p),cell=100,pad=18;
+  let g='';
+  for(let c=0;c<b.cols;c++)for(let r=0;r<b.rows;r++)
+    g+=`<rect x="${pad+c*cell}" y="${pad+r*cell}" width="${cell}" height="${cell}" fill="none" stroke="${P.line}" stroke-width="1.5"/>`;
+  b.chars.forEach((ch,i)=>{
+    const c=b.v?(b.cols-1-Math.floor(i/b.rows)):i, r=b.v?(i%b.rows):0;
+    g+=`<text x="${pad+c*cell+cell/2}" y="${pad+r*cell+cell/2+3}" text-anchor="middle" dominant-baseline="central" `+
+       `font-family="var(--f-kai)" font-size="76" fill="${P.ink}">${esc(ch)}</text>`;
+  });
+  const sx=b.W-pad-26, sy=b.H-pad-26+4;
+  g+=`<rect x="${sx}" y="${sy}" width="26" height="26" rx="3" fill="${P.seal}"/>`+
+     `<text x="${sx+13}" y="${sy+14}" text-anchor="middle" dominant-baseline="central" font-family="var(--f-kai)" font-size="15" fill="#ffffff">吉</text>`;
+  const label=`「${p.char}」字作品，${b.v?'竖排':'横排'} ${b.chars.length} 字，演示占位图`;
+  return `<svg class="art" viewBox="0 0 ${b.W} ${b.H}" role="img" aria-label="${esc(label)}">`+
+         `<rect width="${b.W}" height="${b.H}" fill="${P.bg}"/>${g}</svg>`;
+}
+
+/* ---------- 两列瀑布流：按累计高度分发（零依赖，约 8 行） ---------- */
+function twoCols(list){
+  const cols=[[],[]],h=[0,0];
+  list.forEach(p=>{const i=h[0]<=h[1]?0:1;cols[i].push(p);h[i]+=artRatio(p);});
+  return cols;
+}
+
+/* ---------- 作品卡片 ---------- */
+function pcard(p){
+  const on=state.liked.has(p.id);
+  const pic=p.img?`<img class="art" src="${esc(p.img)}" alt="${esc('「'+p.char+'」字作品照片')}">`:art(p);
+  return `<button class="pcard" data-post="${p.id}" aria-label="${esc(p.author+' 的「'+p.char+'」字作品，'+(p.today?'今日发布，':'')+(on?'已':'未')+'点赞 '+p.likes+' 次')}">
+    <span class="artwrap">${pic}<span class="ch" aria-hidden="true">${esc(p.char)}</span>${p.today?'<span class="badge" aria-hidden="true">今日</span>':''}</span>
+    <span class="meta"><span class="av" aria-hidden="true">${esc(firstChar(p.author))}</span>
+      <span class="nm">${esc(p.author)}</span>
+      <span class="lk ${on?'on':''}">${on?I.heartFill:I.heart}${p.likes}</span></span>
+  </button>`;
+}
+
+/* ---------- 底部五 tab ---------- */
+function tabbar(){
+  const unread=NOTIFS.filter(n=>!n.read).length,t=state.tab;
+  const item=(k,label,cls,extra,label2)=>`<button class="tb ${cls||''} ${t===k?'on':''}" data-tab="${k}"${t===k?' aria-current="page"':''}${label2?` aria-label="${label2}"`:''}>${label}${extra||''}</button>`;
+  return `<nav class="tabbar" aria-label="主导航">
+    ${item('hot','点赞最多')}
+    ${item('new','最新')}
+    ${item('mine','我的','mid')}
+    ${item('msg','消息','',unread?`<i class="dot" aria-hidden="true">${unread}</i>`:'',unread?`消息，${unread} 条未读`:'')}
+    ${item('follow','我关注的')}
+  </nav>`;
+}
+
+/* ---------- 底部面板：筛选（一级话题 → 二级书体，钻入式） ---------- */
+function sheet(){
+  const lv=state.catLevel,t=state.catTopic;
+  let rows='';
+  if(lv==='topic'){
+    rows+=`<button class="srow" data-seltopic="all" aria-pressed="${state.ft==='all'?'true':'false'}">
+      <span class="sn">全部话题</span><span class="sc">${POSTS.length}</span></button>`;
+    rows+=TOPICS.map(x=>`<button class="srow" data-drill="${esc(x)}" aria-pressed="${state.ft===x?'true':'false'}">
+      <span class="sn">${esc(x)}</span><span class="sc">${countTopic(x)}</span><span class="chev" aria-hidden="true">${I.chev}</span></button>`).join('');
+  }else{
+    rows+=`<button class="srow" data-selscript="all" aria-pressed="${state.fs==='all'?'true':'false'}">
+      <span class="sn">全部书体</span><span class="sc">${countScript(t,'all')}</span></button>`;
+    rows+=SCRIPTS.map(s=>`<button class="srow" data-selscript="${esc(s)}" aria-pressed="${state.fs===s?'true':'false'}">
+      <span class="sn">${esc(s)}</span><span class="sc">${countScript(t,s)}</span></button>`).join('');
+  }
+  return `<div class="sheet-mask" data-act="catclose"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="${lv==='topic'?'筛选':esc(t)+' · 选书体'}" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-h">
+      ${lv==='script'?`<button data-act="catback">‹ 返回</button>`:`<button data-act="catreset">重置</button>`}
+      <h2>${lv==='topic'?'筛选':esc(t)}</h2>
+      <button data-act="catclose">完成</button>
+    </div>
+    <div class="sheet-b">${rows}</div>
+  </div>`;
+}
+
+/* ---------- 底部面板：拍照搜字（识别结果是假数据，流程是真的） ---------- */
+const SHOT_GUESS=['永','水','心'];
+function shotPanel(){
+  return `<div class="sheet-mask" data-act="shotclose"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="拍照搜字" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-h"><span class="ph"></span><h2>拍到的字</h2><button data-act="shotclose">取消</button></div>
+    <div class="sheet-b">
+      <p class="hint">${state.shotName?`已选照片：${esc(state.shotName)}<br>`:''}演示原型：识别结果是假数据。选一个字，看社区里这个字的作品。</p>
+      <div class="pickers">${SHOT_GUESS.map(c=>`<button class="pill" data-shotchar="${c}">${c}</button>`).join('')}</div>
+      <input type="file" id="shot" accept="image/*" capture="environment" aria-label="选择要识别的照片" hidden>
+      <button class="btn soft" data-act="shotpick" style="margin-top:14px">换一张照片</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- 底部面板：设置（外观 / 字号 / 动效，与字典同一套偏好） ---------- */
+function settingsPanel(){
+  return `<div class="sheet-mask" data-act="setclose"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="设置" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-h"><span class="ph"></span><h2>设置</h2><button data-act="setclose">完成</button></div>
+    <div class="sheet-b">
+      <div class="setrow"><div class="lb">外观</div><div class="segctl" role="group" aria-label="外观">
+        <button data-theme="light">浅色</button><button data-theme="dark">深色</button><button data-theme="auto">跟随系统</button>
+      </div></div>
+      <div class="setrow"><div class="lb">字号</div><div class="segctl" role="group" aria-label="字号">
+        <button data-fs="1">标准</button><button data-fs="1.15">大</button><button data-fs="1.3">特大</button>
+      </div></div>
+      <div class="setrow"><div class="lb">动效</div><div class="segctl" role="group" aria-label="动效">
+        <button data-motion="auto">动效开</button><button data-motion="reduce">减少动效</button>
+      </div></div>
+      <p class="hint">和字典共用同一套偏好，改了这边字典也跟着变。</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- ① 社区首页（按草图：搜索 + 签到 + 作品流 + 底部五 tab） ---------- */
+function s1(){
+  const ch=dailyChar();
+  return `<div class="ios" id="ios">${statusBar()}
+    <div class="ios-bar">
+      <a class="bk" href="../index.html">${I.back}<span>字典</span></a>
+      <span class="ttl">书友社区</span>
+      <button class="rt" data-go="3">${I.plus}<span>发布</span></button>
+    </div>
+    <div class="ios-body" data-screen="1">
+      <div class="searchbar">
+        <input id="q" value="${esc(state.q)}" placeholder="搜单字、书友、说明" aria-label="搜索作品">
+        <button class="sb-ic" data-act="qclear" aria-label="清除搜索" ${state.q?'':'disabled aria-disabled="true"'}>${I.clear}</button>
+        <button class="sb-ic" data-act="shot" aria-label="拍照搜字">${I.camera}</button>
+        <span class="sb-ic" aria-hidden="true">${I.search}</span>
+      </div>
+      <div class="checkin">
+        <button class="me" data-tab="mine" aria-label="我的">${esc(firstChar(ME))}</button>
+        <button class="ck-tx" data-act="dailyall" aria-label="${esc('今日一字「'+ch+'」，看这个字的作品')}">
+          <b>今日一字「${esc(ch)}」</b><i>已连续 ${state.streak} 天</i>
+        </button>
+        <button class="ck-btn ${state.checked?'on':''}" data-act="checkin" aria-pressed="${state.checked?'true':'false'}">${state.checked?'今日已签':'签到'}</button>
+      </div>
+      <button class="catbtn ${filtering()?'on':''}" data-act="cat" aria-haspopup="dialog" aria-expanded="${state.cat?'true':'false'}">
+        <span class="cv">筛选：${esc(filterLabel())}</span><span class="chev" aria-hidden="true">${I.chev}</span>
+      </button>
+      <div id="feed">${feedHTML()}</div>
+      <p class="foot-note">演示原型 · 作品图是程序生成的占位</p>
+    </div>
+    ${tabbar()}
+    <div class="ios-home" aria-hidden="true"></div>
+    ${state.cat?sheet():''}
+    ${state.shot?shotPanel():''}
+  </div>`;
+}
+
+/* ---------- ② 作品详情 ---------- */
+function s2(){
+  const p=POSTS.find(x=>x.id===state.post)||POSTS[0];
+  const on=state.liked.has(p.id),fo=state.followed.has(p.author);
+  const cs=COMMENTS[p.id]||[];
+  const pic=p.img?`<img class="art-full" src="${esc(p.img)}" alt="${esc('「'+p.char+'」字作品照片')}">`:art(p);
+  return `<div class="ios" id="ios">${statusBar()}
+    ${bar(state.back,'返回','作品','',true)}
+    <div class="ios-body detail" data-screen="2">
+      ${pic}
+      <div class="pauthor">
+        <span class="av" aria-hidden="true">${esc(firstChar(p.author))}</span>
+        <span class="who"><span class="nm">${esc(p.author)}</span><span class="tm">${esc(p.time)}</span></span>
+        <button class="fbtn ${fo?'on':''}" data-follow="${esc(p.author)}" aria-pressed="${fo?'true':'false'}">${fo?'已关注':'关注'}</button>
+      </div>
+      <div class="tags">
+        <span class="tag"><span class="k">${esc(p.char)}</span>写的是这个字</span>
+        <span class="tag"># ${esc(p.topic)}</span>
+        <span class="tag">${esc(p.script)}</span>
+        ${p.today?'<span class="tag">今日</span>':''}
+      </div>
+      <p class="caption">${esc(p.caption)}</p>
+      <div class="acts">
+        <button class="act ${on?'on':''}" data-like="${p.id}" aria-pressed="${on?'true':'false'}" aria-label="点赞 ${p.likes} 次">${on?I.heartFill:I.heart}${p.likes}</button>
+        <span class="act">${I.comment}${cs.length}</span>
+      </div>
+      ${cs.length
+        ? cs.map(c=>`<div class="cmt"><span class="av" aria-hidden="true">${esc(firstChar(c.who))}</span>
+            <span class="bd"><span class="nm">${esc(c.who)}</span><span class="tx">${esc(c.tx)}</span><span class="tm">${esc(c.tm)}</span></span></div>`).join('')
+        : '<div class="empty-block">还没有评论 · 来说第一句</div>'}
+    </div>
+    <div class="cbar">
+      <input id="cmtIn" placeholder="写评论…" aria-label="写评论">
+      <button class="send" data-act="comment">发送</button>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ③ 发布作品 ---------- */
+function draftReady(){return !!state.draft.img&&!!state.draft.char.trim();}
+function s3(){
+  const d=state.draft,ready=draftReady();
+  return `<div class="ios" id="ios">${statusBar()}
+    <div class="ios-bar">
+      <button class="bk" data-act="cancel">取消</button>
+      <span class="ttl">发布作品</span>
+      <button class="rt" data-act="publish" ${ready?'':'disabled aria-disabled="true"'}>发布</button>
+    </div>
+    <div class="ios-body" data-screen="3">
+      <div class="pick">
+        <input type="file" id="pick" accept="image/*" aria-label="选择作品照片" hidden>
+        ${d.img
+          ? `<img src="${esc(d.img)}" alt="已选的照片">`
+          : `<button class="ph" data-act="pick">${I.camera}<span>选择照片<b>（必填）</b></span></button>`}
+      </div>
+      ${d.img?'<button class="btn soft" data-act="pick" style="margin-top:10px;width:100%">换一张</button>':''}
+      <div class="field">
+        <div class="lb">写的是哪个字（必填）</div>
+        <input id="fChar" value="${esc(d.char)}" placeholder="例如：永" maxlength="4">
+        <div class="pickers" style="margin-top:8px">
+          ${['永','和','心','春','水','风','书','山'].map(c=>`<button class="pill" data-pickchar="${c}">${c}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="lb">话题</div>
+        <div class="pickers">
+          ${TOPICS.map(t=>`<button class="pill ${d.topic===t?'on':''}" data-picktopic="${esc(t)}">${esc(t)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="lb">书体</div>
+        <div class="pickers">
+          ${SCRIPTS.map(s=>`<button class="pill ${d.script===s?'on':''}" data-pickscript="${esc(s)}">${esc(s)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="lb">说明</div>
+        <textarea id="fCap" placeholder="用的什么笔、临的哪本帖、哪里还不满意">${esc(d.caption)}</textarea>
+      </div>
+      <p class="foot-note">演示原型 · 发布的作品只存在本页内存里，刷新就没了</p>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ④ 作品列表（「X」的作品 / 我的作品 / 我赞过的 共用） ---------- */
+function listItems(){
+  const k=state.list.kind;
+  if(k==='char')return worksOf(state.list.char);
+  if(k==='mine')return POSTS.filter(p=>p.author===ME);
+  if(k==='liked')return POSTS.filter(p=>state.liked.has(p.id));
+  return [];
+}
+function listTitle(){
+  const k=state.list.kind;
+  if(k==='char')return `「${state.list.char}」的作品`;
+  if(k==='mine')return '我的作品';
+  if(k==='liked')return '我赞过的';
+  return '作品';
+}
+function listEmpty(){
+  const k=state.list.kind;
+  if(k==='char')return `社区里还没有「${state.list.char}」字作品`;
+  if(k==='mine')return '你还没发过作品';
+  if(k==='liked')return '你还没赞过作品';
+  return '没有作品';
+}
+function s4(){
+  const list=listItems(),isChar=state.list.kind==='char';
+  return `<div class="ios" id="ios">${statusBar()}
+    ${bar(state.back,'返回',listTitle(),'',true)}
+    <div class="ios-body" data-screen="4">
+      ${list.length?masonryHTML(list):`<div class="empty-block" style="padding-top:56px">${esc(listEmpty())}</div>`}
+      ${isChar?`<button class="btn soft" data-act="postchar" style="margin-top:14px">写一张「${esc(state.list.char)}」发上来</button>`:''}
+      <p class="foot-note">演示原型 · 作品图是程序生成的占位</p>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ⑤ 我的 ---------- */
+function s5(){
+  const mine=POSTS.filter(p=>p.author===ME);
+  const got=mine.reduce((s,p)=>s+p.likes,0);
+  return `<div class="ios" id="ios">${statusBar()}
+    ${plainBar('我的')}
+    <div class="ios-body" data-screen="5">
+      <div class="me-card">
+        <span class="av" aria-hidden="true">${esc(firstChar(ME))}</span>
+        <span class="me-tx"><b>${esc(ME)}</b><i>演示账号 · 还没写简介</i></span>
+      </div>
+      <div class="stat3">
+        <button data-act="mylist" data-kind="mine" aria-label="我的作品 ${mine.length} 件"><b>${mine.length}</b><i>我的作品</i></button>
+        <button data-act="mylist" data-kind="liked" aria-label="我赞过的 ${state.liked.size} 件"><b>${state.liked.size}</b><i>我赞过的</i></button>
+        <button data-tab="follow" aria-label="我关注的 ${state.followed.size} 人"><b>${state.followed.size}</b><i>我关注的</i></button>
+      </div>
+      <div class="card me-list">
+        <button class="row" data-act="mylist" data-kind="mine"><span class="tx"><b>我的作品</b></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
+        <button class="row" data-act="mylist" data-kind="liked"><span class="tx"><b>我赞过的</b></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
+        <button class="row" data-act="settings"><span class="ico" aria-hidden="true">${I.gear}</span><span class="tx"><b>设置</b><i>外观 / 字号 / 动效</i></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
+      </div>
+      <p class="foot-note">演示原型 · 账号、简介与退出登录等接后端后启用 · 累计获赞 ${got}</p>
+    </div>
+    ${tabbar()}
+    <div class="ios-home" aria-hidden="true"></div>
+    ${state.settings?settingsPanel():''}
+  </div>`;
+}
+
+/* ---------- ⑥ 消息 ---------- */
+function notifText(n){
+  const p=n.post?POSTS.find(x=>x.id===n.post):null;
+  if(n.type==='like')return `赞了你的「${p?p.char:'?'}」字作品`;
+  if(n.type==='comment')return `评论了你的「${p?p.char:'?'}」字作品：${n.tx||''}`;
+  return '关注了你';
+}
+function s6(){
+  const unread=NOTIFS.filter(n=>!n.read).length;
+  return `<div class="ios" id="ios">${statusBar()}
+    ${plainBar('消息','全部已读','readall')}
+    <div class="ios-body" data-screen="6">
+      ${NOTIFS.length
+        ? `<div class="card">${NOTIFS.map(n=>`<button class="row ntf ${n.read?'':'unread'}" data-notif="${n.id}"
+            aria-label="${esc(n.who+' '+notifText(n)+'，'+n.time+(n.read?'':'，未读'))}">
+            <span class="av" aria-hidden="true">${esc(firstChar(n.who))}</span>
+            <span class="tx"><b>${esc(n.who)}</b><i>${esc(notifText(n))}</i></span>
+            <span class="tm">${esc(n.time)}</span>
+          </button>`).join('')}</div>`
+        : '<div class="empty-block">还没有消息</div>'}
+      <p class="foot-note">演示原型 · 消息为假数据${unread?` · ${unread} 条未读`:''}</p>
+    </div>
+    ${tabbar()}
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+const SCREENS=[null,s1,s2,s3,s4,s5,s6];
+const CAPS=['','① 社区首页','② 作品详情','③ 发布作品','④ 作品列表','⑤ 我的','⑥ 消息'];
+const OVERVIEW=[1,2,3,5,6];
+
+/* ---------- 滚动位置 ----------
+   跨屏保留：逛到一半点进详情，返回时还在原处（首页是根，位置一直留着）。
+   只有「新开页」才从顶部开始；列表内容整体换了（换 tab / 换筛选 / 搜索 / 刚发完）也回顶部。
+   同一屏原地重绘（点赞、关注、发评论、选胶囊）保留位置。 */
+const scrollMem={};
+function go(n){state.screen=n;render(n===1?[]:[n]);}
+function resetList(){render([1]);}
+function openList(kind,ch){
+  state.list={kind:kind,char:ch||''};
+  state.back=state.screen;
+  go(4);
+}
+function openPost(id){
+  state.post=id;
+  state.back=state.screen;
+  go(2);
+}
+function setTab(k){
+  state.tab=k;
+  if(k==='mine')go(5);
+  else if(k==='msg')go(6);
+  else{state.screen=1;resetList();}
+}
+
+/* ---------- 渲染 ---------- */
+function render(reset){
+  const st=document.getElementById('stage');
+  if(state.screen!==1){state.cat=false;state.shot=false;}
+  if(state.screen!==5)state.settings=false;
+  document.querySelectorAll('.ios-body').forEach(b=>{scrollMem[b.dataset.screen]=b.scrollTop;});
+  (reset||[]).forEach(n=>{scrollMem[n]=0;});
+  st.className='stage'+(state.mode==='overview'?' overview':'');
+  const list=state.mode==='overview'?OVERVIEW:[state.screen];
+  let html='<div class="frames">';
+  list.forEach(n=>{html+=`<div class="frame"><div class="cap"><b>${CAPS[n]}</b></div><div class="phone">${SCREENS[n]()}</div></div>`;});
+  html+='</div>';
+  st.innerHTML=html;
+  document.querySelectorAll('.ios-body').forEach(b=>{
+    const n=b.dataset.screen;
+    if(scrollMem[n]!==undefined)b.scrollTop=scrollMem[n];
+  });
+  a11yPass();
+  pref.apply();          // 刚渲染出来的分段按钮要重新同步选中态
+  bindInputs();
+  const sh=document.querySelector('.sheet');
+  if(sh&&sh.focus)sh.focus();
+}
+
+/* ---------- 输入绑定（渲染后重绑） ---------- */
+function syncPublishBtn(){
+  const b=document.querySelector('[data-act="publish"]');
+  if(!b)return;
+  const ok=draftReady();
+  b.disabled=!ok;
+  if(ok)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true');
+}
+/* 搜索只换作品流那一块，不整屏重绘 —— 整屏重绘会把输入框和光标一起冲掉 */
+function syncFeed(){
+  const f=document.getElementById('feed');
+  if(f)f.innerHTML=feedHTML();
+  const c=document.querySelector('[data-act="qclear"]');
+  if(c){c.disabled=!state.q;if(state.q)c.removeAttribute('aria-disabled');else c.setAttribute('aria-disabled','true');}
+  a11yPass();
+}
+function bindInputs(){
+  const q=document.getElementById('q');
+  if(q)q.addEventListener('input',()=>{state.q=q.value;syncFeed();});
+  const c=document.getElementById('cmtIn');
+  if(c)c.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendComment();}});
+  const f=document.getElementById('fChar');
+  if(f)f.addEventListener('input',()=>{state.draft.char=f.value;syncPublishBtn();});
+  const t=document.getElementById('fCap');
+  if(t)t.addEventListener('input',()=>{state.draft.caption=t.value;});
+  const p=document.getElementById('pick');
+  if(p)p.addEventListener('change',()=>{
+    const file=p.files&&p.files[0];
+    if(!file)return;
+    const r=new FileReader();
+    r.onload=()=>{state.draft.img=String(r.result||'');render();};
+    r.readAsDataURL(file);
+  });
+  const s=document.getElementById('shot');
+  if(s)s.addEventListener('change',()=>{
+    const file=s.files&&s.files[0];
+    if(!file)return;
+    state.shotName=file.name||'';
+    render();
+  });
+}
+
+/* ---------- 行为 ---------- */
+function toggleLike(id){
+  const p=POSTS.find(x=>x.id===id);
+  if(!p)return;
+  if(state.liked.has(id)){state.liked.delete(id);p.likes=Math.max(0,p.likes-1);}
+  else{state.liked.add(id);p.likes+=1;}
+  render();
+}
+function toggleFollow(name){
+  if(state.followed.has(name))state.followed.delete(name);else state.followed.add(name);
+  render();
+}
+function sendComment(){
+  const el=document.getElementById('cmtIn');
+  const tx=el?el.value.trim():'';
+  if(!tx)return;
+  (COMMENTS[state.post]=COMMENTS[state.post]||[]).push({who:ME,tx:tx,tm:'刚刚'});
+  render();
+}
+function publish(){
+  const d=state.draft,ch=d.char.trim();
+  if(!d.img||!ch)return;
+  POSTS.unshift({id:nextId++,author:ME,char:firstChar(ch),topic:d.topic,script:d.script,text:ch,layout:'v',paper:0,
+    likes:0,time:'刚刚',today:true,caption:d.caption.trim()||'（没写说明）',img:d.img});
+  state.draft={img:'',char:'',topic:TOPICS[0],script:SCRIPTS[0],caption:''};
+  state.q='';state.ft='all';state.fs='all';
+  state.tab='new';state.screen=1;      // 新作品 0 赞，排在「点赞最多」末尾；切到「最新」才第一眼看得见
+  resetList();
+}
+function checkin(){
+  if(state.checked)return;
+  state.checked=true;state.streak+=1;
+  render();
+}
+function openNotif(id){
+  const n=NOTIFS.find(x=>x.id===id);
+  if(!n)return;
+  n.read=true;
+  if(n.post){state.post=n.post;state.back=6;go(2);}
+  else render();
+}
+
+/* ---------- 交互 ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-tab],[data-notif],[data-seltopic],[data-selscript],[data-drill],[data-shotchar],[data-post],[data-like],[data-follow],[data-act],[data-pickchar],[data-picktopic],[data-pickscript],[data-theme],[data-mode],[data-fs],[data-motion]');
+  if(!t)return;
+  const d=t.dataset;
+  if(d.theme){pref.set('theme',d.theme);return;}
+  if(d.fs){pref.set('fs',+d.fs);return;}
+  if(d.motion){pref.set('motion',d.motion);return;}
+  if(d.mode){state.mode=d.mode;render();return;}
+  if(d.tab){setTab(d.tab);return;}
+  if(d.go){go(+d.go);return;}
+  if(d.post){openPost(+d.post);return;}
+  if(d.notif){openNotif(+d.notif);return;}
+  if(d.like){toggleLike(+d.like);return;}
+  if(d.follow){toggleFollow(d.follow);return;}
+  if(d.pickchar){state.draft.char=d.pickchar;render();return;}
+  if(d.picktopic){state.draft.topic=d.picktopic;render();return;}
+  if(d.pickscript){state.draft.script=d.pickscript;render();return;}
+  // —— 筛选面板：钻入、选择、重置 ——
+  if(d.drill){state.catTopic=d.drill;state.catLevel='script';render();return;}
+  if(d.seltopic){state.ft=d.seltopic;state.fs='all';state.cat=false;resetList();return;}
+  if(d.selscript){state.fs=d.selscript;state.ft=state.catTopic;state.cat=false;resetList();return;}
+  if(d.act==='cat'){state.cat=true;state.catLevel='topic';render();return;}
+  if(d.act==='catback'){state.catLevel='topic';render();return;}
+  if(d.act==='catreset'){state.ft='all';state.fs='all';state.cat=false;resetList();return;}
+  if(d.act==='catclose'){state.cat=false;render();return;}
+  // —— 拍照搜字 ——
+  if(d.act==='shot'){state.shot=true;state.shotName='';render();return;}
+  if(d.act==='shotclose'){state.shot=false;render();return;}
+  if(d.act==='shotpick'){const s=document.getElementById('shot');if(s)s.click();return;}
+  if(d.shotchar){state.shot=false;openList('char',d.shotchar);return;}
+  // —— 签到 / 搜索 / 今日一字 ——
+  if(d.act==='checkin'){checkin();return;}
+  if(d.act==='qclear'){state.q='';render();const q=document.getElementById('q');if(q&&q.focus)q.focus();return;}
+  if(d.act==='dailyall'){openList('char',dailyChar());return;}
+  // —— 我的 / 消息 ——
+  if(d.act==='mylist'){openList(d.kind,'');return;}
+  if(d.act==='settings'){state.settings=true;render();return;}
+  if(d.act==='setclose'){state.settings=false;render();return;}
+  if(d.act==='readall'){NOTIFS.forEach(n=>{n.read=true;});render();return;}
+  // —— 详情 / 发布 ——
+  if(d.act==='comment'){sendComment();return;}
+  if(d.act==='pick'){const p=document.getElementById('pick');if(p)p.click();return;}
+  if(d.act==='publish'){publish();return;}
+  if(d.act==='postchar'){state.draft.char=state.list.char||dailyChar();go(3);return;}
+  if(d.act==='cancel'){go(1);return;}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(state.cat){state.cat=false;render();}
+  else if(state.shot){state.shot=false;render();}
+  else if(state.settings){state.settings=false;render();}
+});
+
+pref.apply();
+render();
+</script>
+</body>
+</html>
