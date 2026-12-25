@@ -1,0 +1,1 @@
+window.JIYA_KXMETA={"heads": 46816, "alias": 3473, "buckets": 512, "extB": 24431, "withPinyin": 16716, "withBs": 16716, "withStruct": 16732, "src": "samsonhoi/kangxi-dictionary (MIT) + shunshi-ai/kangxi-mcp (MIT) + BYVoid/OpenCC (Apache-2.0)"};

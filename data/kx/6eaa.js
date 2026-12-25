@@ -1,1 +1,0 @@
-window.JIYA_KX=window.JIYA_KX||{};window.JIYA_KX["溪"]={"py":"xī","rad":"氵","bs":13,"kx":14,"st":"左右","trad":null,"kxText":{"set":"巳集上","bu":"水字部","head":"溪","yin":"苦奚切 牽奚切。𠀤與谿同","groups":[{"pairs":[{"src":"說文","text":"山瀆無所通者。"}]},{"pairs":[{"src":"","text":"水註川曰谿。"},{"src":"廣韻","text":"或作磎。"}]}]}};
