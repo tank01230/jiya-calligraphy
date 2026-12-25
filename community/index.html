@@ -3,7 +3,9 @@
 <head>
 <!--
   吉雅书法字典 · 书友社区（UI 原型，阶段一「画皮」）
-  外壳、设计令牌、通用组件与偏好持久化复制自上一级的 ../index.html（2026-12-25），
+  外壳、设计令牌、通用组件与偏好持久化复制自上一级的字典 index.html（2026-12-25），
+  跨文件链接用线上绝对地址而不是相对路径：WorkBuddy 预览面板是单文件托管，../ 跳出去必然 404；
+  改成绝对地址后，预览面板、本地双击、线上三处都能点通（代价：本地双击时跳到线上版本）。
   两边保持一致：改令牌或外壳样式时，两处都要改。
   首页布局按用户 2026-12-25 的手绘草图：顶栏 + 搜索胶囊（相机=拍照搜字）+ 签到行 + 作品流 + 底部五 tab。
   本文件零依赖、可直接双击打开；数据为演示用假数据。
@@ -687,7 +689,7 @@ function s1(){
   const ch=dailyChar();
   return `<div class="ios" id="ios">${statusBar()}
     <div class="ios-bar">
-      <a class="bk" href="../index.html">${I.back}<span>字典</span></a>
+      <a class="bk" href="https://tank01230.github.io/jiya-calligraphy/index.html">${I.back}<span>字典</span></a>
       <span class="ttl">书友社区</span>
       <button class="rt" data-go="3">${I.plus}<span>发布</span></button>
     </div>
