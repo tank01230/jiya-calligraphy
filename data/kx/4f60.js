@@ -1,0 +1,1 @@
+window.JIYA_KX=window.JIYA_KX||{};window.JIYA_KX["你"]={"py":"nǐ","rad":"亻","bs":7,"kx":7,"st":"左右","trad":null,"kxText":{"set":"子集中","bu":"人字部","head":"伱","yin":"𠀤乃里切，泥上聲。汝也","groups":[{"pairs":[{"src":"通雅","text":"爾汝而若乃一聲之轉。爾又爲尔，尔又作伱，俗書作你。"}]}]}};
