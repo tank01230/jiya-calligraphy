@@ -165,6 +165,7 @@ input{font:inherit;color:inherit;background:none;border:0;outline:0}
 .card{background:var(--ios-card);border-radius:14px;overflow:hidden}
 .card+.card{margin-top:10px}
 .row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;transition:background .12s ease}
+a.row{text-decoration:none;color:inherit}
 .row:active{background:var(--ios-fill)}
 .row+.row{border-top:.5px solid var(--ios-sep)}
 .row .ico{width:34px;height:34px;border-radius:9px;background:var(--ios-tint-soft);color:var(--ios-tint);
@@ -721,11 +722,11 @@ function s2(){
           : '<div class="empty">暂无最近搜索</div>'}
       </div>
       <div class="card" style="margin-top:26px">
-        <button class="row" data-act="community">
+        <a class="row" href="community/index.html">
           <span class="ico">${I.people}</span>
           <span class="tx"><b>书友社区</b><i>更多作品 · 讨论 · 关注打卡</i></span>
           <span class="chev">${I.chev}</span>
-        </button>
+        </a>
       </div>
     </div>
     ${state.settingsOpen?settingsMenu():''}
@@ -1113,7 +1114,6 @@ document.addEventListener('click',e=>{
   if(d.act==='clear'){state.q='';render();const q=document.getElementById('q');if(q)q.focus();return;}
   if(d.act==='clearRecent'){state.recent=[];lsSet(LS.recent,[]);render();return;}
   if(d.act==='cam'){alert('拍照识字：演示原型未接 OCR。');return;}
-  if(d.act==='community'){alert('书友社区：入口已就位，社区页可作为下一屏设计。');return;}
   if(d.act==='upload'){alert('上传「'+state.char+'」字作品：演示原型未接存储。');return;}
   if(d.act==='kxmore'){state.kxOpen=!state.kxOpen;render();return;}
   // 每日一字：进 ⑤ 的同时把当前字切到卡片上那个（否则看到的还是之前那个字）
