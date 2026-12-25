@@ -175,9 +175,13 @@ input{font:inherit;color:inherit;background:none;border:0;outline:0}
 .ios-bar a.bk{text-decoration:none}
 .foot-note{text-align:center;font-size:calc(12px * var(--fs));color:var(--ios-label2);padding:16px 0 26px}
 .hint{font-size:calc(12px * var(--fs));color:var(--ios-label2);padding:4px 4px 12px;line-height:1.5}
+/* 只给读屏用的播报区：视觉上不可见，但 VoiceOver 会读 */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .res{font-size:calc(13px * var(--fs));color:var(--ios-label2);padding:2px 2px 10px}
 
 /* 头像：昵称首字，tint-soft 底 + tint 字（对比度已审计） */
+button.av,button.who{border:0;font:inherit}
+button.who{background:none;text-align:left}
 .av{width:22px;height:22px;border-radius:50%;background:var(--ios-tint-soft);color:var(--ios-tint);
   font-size:calc(12px * var(--fs));font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
 
@@ -232,6 +236,58 @@ button.sb-ic:disabled{opacity:.35}
 .pcard .lk{display:flex;align-items:center;gap:3px;font-size:calc(13px * var(--fs));color:var(--ios-label2);flex:none}
 .pcard .lk.on{color:var(--ios-tint)}
 .empty-block{padding:40px 0;text-align:center;font-size:calc(14px * var(--fs));color:var(--ios-label2)}
+.empty-block .eb-tx{display:block;padding:0 20px;line-height:1.6}
+.empty-block .btn{margin-top:14px}
+
+/* ============ 加载态 / 错误态 / 图裂 / 被删 ============
+   shimmer 动画在「减少动效」下会被上面的全局规则整个停掉（animation:none!important） */
+.sk-card{display:block;border-radius:14px;background:var(--ios-card);overflow:hidden}
+.sk-card .sk-img{display:block;width:100%;background:var(--ios-fill2);animation:skShimmer 1.4s ease-in-out infinite}
+.sk-card .sk-meta{display:flex;align-items:center;gap:8px;padding:10px}
+.sk-card .sk-av{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ios-fill2);animation:skShimmer 1.4s ease-in-out infinite}
+.sk-card .sk-ln{flex:1;height:10px;border-radius:5px;background:var(--ios-fill2);animation:skShimmer 1.4s ease-in-out infinite}
+.sk-card .sk-ln.w60{flex:none;width:38px}
+.sk-row{display:flex;align-items:center;gap:10px;padding:14px 12px;border-bottom:.5px solid var(--ios-sep)}
+.sk-row:last-child{border-bottom:0}
+.sk-row .sk-av{width:36px;height:36px}
+.sk-row .sk-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.sk-row .sk-ln{height:10px;border-radius:5px;background:var(--ios-fill2);animation:skShimmer 1.4s ease-in-out infinite}
+.sk-row .sk-ln.w40{width:40%}
+@keyframes skShimmer{0%,100%{opacity:1}50%{opacity:.45}}
+
+.err-block{margin:18px 0;padding:22px 18px;border-radius:14px;background:var(--ios-card);text-align:center}
+.err-block .eb-ico{display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0 auto 10px;
+  border-radius:50%;background:var(--ios-tint-soft);color:var(--ios-tint);font-size:calc(20px * var(--fs));font-weight:600}
+.err-block b{display:block;font-size:calc(16px * var(--fs));font-weight:600;color:var(--ios-label)}
+.err-block i{display:block;margin-top:4px;font-size:calc(13px * var(--fs));font-style:normal;color:var(--ios-label2)}
+.err-block .btn{margin-top:14px}
+.err-block .hint{margin-top:10px;padding:0}
+
+.img-broken{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  width:100%;min-height:120px;padding:18px;box-sizing:border-box;background:var(--ios-fill);text-align:center}
+.img-broken .ib-ico{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+  background:var(--ios-tint-soft);color:var(--ios-tint);font-size:calc(17px * var(--fs));font-weight:600}
+.img-broken .ib-tx{font-size:calc(13px * var(--fs));color:var(--ios-label2)}
+
+.del-block{margin:40px 0;padding:0 20px;text-align:center}
+.del-block b{display:block;font-size:calc(17px * var(--fs));font-weight:600;color:var(--ios-label)}
+.del-block i{display:block;margin-top:6px;font-size:calc(14px * var(--fs));font-style:normal;line-height:1.6;color:var(--ios-label2)}
+.del-block .btn{margin-top:16px}
+.del-q{margin:8px 4px 4px;font-size:calc(16px * var(--fs));font-weight:600;color:var(--ios-label)}
+
+/* 设置面板里的演示开关（原型阶段用，接后端后整块删掉） */
+.demo-h{margin:18px 4px 2px;font-size:calc(12px * var(--fs));font-weight:600;color:var(--ios-label2);letter-spacing:.3px}
+.sw-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:.5px solid var(--ios-sep)}
+.sw-row:last-of-type{border-bottom:0}
+.sw-row .tx{flex:1;min-width:0}
+.sw-row .tx b{display:block;font-size:calc(15px * var(--fs));font-weight:500;color:var(--ios-label)}
+.sw-row .tx i{display:block;margin-top:2px;font-size:calc(12px * var(--fs));font-style:normal;line-height:1.5;color:var(--ios-label2)}
+.switch{flex:none;width:50px;height:30px;border-radius:15px;background:var(--ios-label3);position:relative;transition:background .18s ease}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;
+  background:#ffffff;box-shadow:var(--ios-shadow);transition:transform .18s ease,background .18s ease}
+.switch[aria-checked="true"]{background:var(--ios-tint)}
+/* 滑块在「开」时跟 --ios-on-tint：浅色主题是白、深色主题是深灰，两套主题下都跟轨道拉开 ≥3:1 */
+.switch[aria-checked="true"]::after{transform:translateX(20px);background:var(--ios-on-tint)}
 
 /* 底部五 tab：点赞最多 / 最新 / 我的（中间凸起）/ 消息 / 我关注的 */
 .tabbar{flex:none;display:flex;align-items:flex-end;gap:2px;padding:6px 6px 20px;background:var(--ios-bar);
@@ -248,6 +304,24 @@ button.sb-ic:disabled{opacity:.35}
 /* ============ ② 作品详情 ============ */
 .detail{padding-bottom:78px}                 /* 给底部固定的评论条让位 */
 .art-full{display:block;width:100%;height:auto;border-radius:14px}
+/* 详情页大图可点开：整块是按钮，但外观跟原来一样（不描边、不缩进） */
+.zoom-btn{display:block;width:100%;padding:0;border:0;background:none;border-radius:14px;overflow:hidden}
+.zoom-btn:active{opacity:.9}
+/* 灯箱：纯黑底白字（不跟主题走 —— 看作品细节要中性背景） */
+.lightbox{position:absolute;left:0;right:0;top:0;bottom:0;z-index:30;display:flex;flex-direction:column;background:#000}
+.lb-bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.lb-bar .lb-t{flex:1;min-width:0;font-size:calc(14px * var(--fs));color:#ffffff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-bar button{flex:none;min-height:36px;padding:6px 14px;border-radius:18px;background:#2c2c2e;
+  color:#ffffff;font-size:calc(13px * var(--fs));font-weight:500}
+.lb-bar .lb-x{display:flex;align-items:center;justify-content:center;width:36px;padding:0}
+.lb-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px}
+.lb-stage .lb-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.lb-stage.zoom{align-items:flex-start;justify-content:flex-start}
+.lb-stage.zoom .lb-img{max-width:none;max-height:none;width:220%;object-fit:fill}
+.lb-stage .img-broken{background:#1c1c1e}
+.lb-stage .img-broken .ib-ico{background:#3a2320;color:#ff8a7e}
+.lb-stage .img-broken .ib-tx{color:#c7c7cc}
 .pauthor{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
 .pauthor .av{width:38px;height:38px;font-size:calc(16px * var(--fs))}
 .pauthor .who{flex:1;min-width:0}
@@ -337,6 +411,75 @@ button.sb-ic:disabled{opacity:.35}
 .srow .chev{color:var(--ios-label3);flex:none}
 .srow[aria-pressed="true"] .sn{color:var(--ios-tint);font-weight:600}
 .setrow{padding:10px 4px}
+
+/* ============ ⑦ 作品装裱 ============
+   绫绢色写死、不跟主题走（照片就是照片，和作品占位图一个原则）。
+   预览用 DOM/CSS 合成，零依赖；导出图片与是否另存一份等 D4 拍板。 */
+.mount{position:relative;display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:12px;background:#d9cfb8}
+.m-silk{background:#efe7d6;padding:var(--pad,18px);border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.m-heart{position:relative;overflow:hidden;background:#f5f0e6}
+.m-heart .art,.m-heart img{display:block;width:100%;height:auto}
+.m-axis{display:block;width:calc(100% + 28px);height:10px;border-radius:5px;background:#5b4636;flex:none}
+.m-strip .m-silk{padding:calc(var(--pad,18px) * 2) var(--pad,18px)}
+.m-seal{position:absolute;right:20px;bottom:20px;width:24px;height:24px;border-radius:3px;background:#b3261e;color:#ffffff;
+  font-family:var(--f-kai);font-size:calc(14px * var(--fs));display:flex;align-items:center;justify-content:center}
+.mstage{margin:8px 0 4px}
+.mount .art{max-height:340px;object-fit:contain}
+
+/* ============ ⑧ 话题页 ============ */
+.topic-h{padding:10px 2px 14px}
+
+/* ============ ⑨ 书友主页 / ⑩ 每日打卡 ============ */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px}
+.cal-d{aspect-ratio:1;border-radius:5px;background:var(--ios-fill)}
+.cal-d.on{background:var(--ios-tint)}
+.stat3 .st{flex:1;min-width:0;padding:12px 6px;border-radius:14px;background:var(--ios-card);
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat3 .st b{font-size:calc(20px * var(--fs));font-weight:600;color:var(--ios-label)}
+.stat3 .st i{font-style:normal;font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+.ck-hero{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:14px;background:var(--ios-card);margin:8px 0 10px}
+.ck-big{flex:none;width:56px;height:56px;border-radius:12px;background:var(--ios-card2);color:var(--ios-label);
+  font-family:var(--f-kai);font-size:calc(34px * var(--fs));display:flex;align-items:center;justify-content:center}
+.ck-hero .ck-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.ck-hero .ck-tx b{font-size:calc(15px * var(--fs));font-weight:600;color:var(--ios-label)}
+.ck-hero .ck-tx i{font-style:normal;font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+.ck-line{display:block;width:100%;text-align:left;background:none;padding:0}
+.ck-line.sub{font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+.ck-line.sub span{color:var(--ios-label3);margin-left:2px}
+.ck-note{font-size:calc(12px * var(--fs));color:var(--ios-label2)}
+
+/* ============ ⑪ 登录 / ⑫ 完善资料 ============ */
+.auth-h{padding:18px 2px 16px}
+.auth-h h2{font-size:calc(24px * var(--fs));font-weight:600;letter-spacing:-.4px;color:var(--ios-label)}
+.auth-h p{margin-top:6px;font-size:calc(14px * var(--fs));line-height:1.6;color:var(--ios-label2)}
+.auth-seg{display:flex;background:var(--ios-seg-track);border-radius:10px;padding:2px;gap:2px;margin-bottom:16px}
+.auth-seg button{flex:1;min-height:36px;border-radius:8px;font-size:calc(14px * var(--fs));font-weight:500;color:var(--ios-label)}
+.auth-seg button.on{background:var(--ios-seg-on);box-shadow:var(--ios-shadow)}
+.auth-in{display:block;width:100%;border-radius:12px;background:var(--ios-fill);padding:12px 14px;font-size:calc(16px * var(--fs));color:var(--ios-label);margin-bottom:10px}
+.auth-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.auth-row .auth-in{flex:1;margin-bottom:0}
+.auth-code{flex:none;min-width:112px;border-radius:12px;background:var(--ios-tint-soft);color:var(--ios-tint);font-size:calc(14px * var(--fs));font-weight:500;padding:0 12px}
+.auth-code:disabled{opacity:.45}
+.auth-err{font-size:calc(13px * var(--fs));color:var(--ios-tint);padding:2px 4px 10px;min-height:20px}
+.auth-err:empty{display:none}
+.auth-agree{margin-top:14px;font-size:calc(12px * var(--fs));color:var(--ios-label2);line-height:1.6;text-align:center}
+.auth-wx{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;
+  background:var(--ios-fill);color:var(--ios-label);font-size:calc(16px * var(--fs));font-weight:500}
+.auth-wx .dot{width:20px;height:20px;border-radius:50%;background:var(--ios-tint);color:var(--ios-on-tint);font-size:12px;display:flex;align-items:center;justify-content:center}
+.pf-av{width:72px;height:72px;border-radius:50%;background:var(--ios-tint-soft);color:var(--ios-tint);font-size:calc(30px * var(--fs));font-weight:600;
+  display:flex;align-items:center;justify-content:center;margin:8px auto 14px}
+.pf-lb{display:block;font-size:calc(13px * var(--fs));color:var(--ios-label2);margin:0 0 6px}
+.pf-ta{width:100%;min-height:80px;border-radius:12px;background:var(--ios-fill);padding:10px 12px;font-size:calc(15px * var(--fs));color:var(--ios-label);line-height:1.5;resize:none}
+.logout{color:var(--ios-tint)}
+/* 文字按钮：次要动作（跳过、以后再说），够 44pt 高但不抢主按钮 */
+.link-btn{display:block;width:100%;min-height:44px;margin-top:6px;background:none;color:var(--ios-tint);
+  font-size:calc(15px * var(--fs));font-weight:500;text-align:center}
+.link-btn:disabled{opacity:.4}
+.topic-h h2{font-size:calc(22px * var(--fs));font-weight:600;color:var(--ios-label);letter-spacing:-.3px}
+.topic-h p{margin-top:6px;font-size:calc(14px * var(--fs));line-height:1.6;color:var(--ios-label2)}
+.topic-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.topic-meta span{font-size:calc(12px * var(--fs));color:var(--ios-label2);background:var(--ios-fill);border-radius:11px;padding:3px 10px}
+.tag[data-topicgo]{cursor:pointer}
 .setrow .lb{font-size:calc(13px * var(--fs));color:var(--ios-label2);margin-bottom:6px}
 </style>
 </head>
@@ -367,6 +510,7 @@ button.sb-ic:disabled{opacity:.35}
   </div>
 </div>
 
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
 <div class="stage" id="stage"></div>
 
 <script>
@@ -386,6 +530,7 @@ const I={
 I.heart='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s-7.4-4.6-7.4-9.9A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.4 2.9c0 5.3-7.4 9.9-7.4 9.9Z"/></svg>';
 I.heartFill='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.4s-7.4-4.6-7.4-9.9A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.4 2.9c0 5.3-7.4 9.9-7.4 9.9Z"/></svg>';
 I.comment='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.6a7.4 7.4 0 0 1-11 6.4L4.2 19.6l1.4-4.5A7.4 7.4 0 1 1 20 11.6Z"/></svg>';
+I.cal='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 I.search='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.6 4.6"/></svg>';
 
 /* ---------- 本地存储（社区只用外观偏好这一组键，不存搜索历史） ---------- */
@@ -463,6 +608,23 @@ const firstChar=s=>Array.from(String(s||''))[0]||'';
 const ME='我';
 const TOPICS=['永字八法','楷书入门','每日一字','临帖心得','笔画结构','章法布局'];
 const SCRIPTS=['楷书','行书','隶书','篆书','草书','硬笔'];
+/* 装裱形态（D4 未定：导出与是否另存一份留待拍板，这里只做预览） */
+const MOUNTS=[
+  {k:'none',  name:'不装裱', desc:'保持原图'},
+  {k:'scroll',name:'卷轴',   desc:'上下加轴，天地留白'},
+  {k:'square',name:'斗方',   desc:'四边等宽绫边'},
+  {k:'fan',   name:'扇面',   desc:'扇形画心'},
+  {k:'strip', name:'条幅',   desc:'竖长画心，天地头加宽'}
+];
+const PADS=[{k:0,name:'窄'},{k:1,name:'中'},{k:2,name:'宽'}];
+const TOPIC_INFO={
+  '永字八法':{desc:'书法笔画的经典总结：侧、勒、努、趯、策、掠、啄、磔。练这一话题的作品都在琢磨这八种笔法。',rule:'经典笔法'},
+  '楷书入门':{desc:'从笔画到结构，一笔一画把楷书立起来。适合刚开始练字的人。',rule:'入门'},
+  '每日一字':{desc:'每天一个字，和字典的「今日一字」对得上。',rule:'每天一题'},
+  '临帖心得':{desc:'临帖时踩过的坑、找到的手感，写下来给后来人省点时间。',rule:'经验交流'},
+  '笔画结构':{desc:'单看笔画和结构：这一笔为什么这样写，这个字为什么这样立。',rule:'基本功'},
+  '章法布局':{desc:'字与字、行与行、整张纸的安排。写满一张之前先想好留白。',rule:'进阶'}
+};
 const POSTS=[
   {id:1,author:'墨池小筑',char:'永',topic:'永字八法',script:'楷书',text:'永',layout:'v',paper:0,likes:128,time:'2 小时前',today:true,
    caption:'今天把永字八法的「侧」又练了二十遍，起笔还是偏重。'},
@@ -487,6 +649,25 @@ const COMMENTS={
   2:[{who:'墨池小筑',tx:'右边「口」再收一点就稳了。',tm:'3 小时前'}],
   3:[{who:'竹雨',tx:'三点连起来看，是一条弧线。',tm:'昨天'}]
 };
+/* 书友资料（演示假数据）。fans / following / days 是展示用的基数 */
+const USERS={
+  '墨池小筑':{bio:'颜体入门两年，还在跟「和」字较劲。',fans:128,following:23,days:96},
+  '临池不辍':{bio:'每天一页，不问快慢。',fans:86,following:41,days:210},
+  '一苇':{bio:'行书爱好者，三点呼应练了三个月。',fans:54,following:12,days:33},
+  '竹雨':{bio:'',fans:41,following:8,days:17},
+  '砚边':{bio:'永字八法反复练。',fans:37,following:30,days:58},
+  '半亩方塘':{bio:'隶书，波磔写不稳。',fans:29,following:19,days:12},
+  '拾遗':{bio:'硬笔写大字。',fans:24,following:6,days:5},
+  '云起':{bio:'篆书初学。',fans:19,following:11,days:41}
+};
+/* 打卡历史（演示假数据）。真打卡会往最前面加一条 */
+const CHECKINS=[
+  {date:'12-24',char:'水',note:'三点水写得还稳'},
+  {date:'12-23',char:'心',note:'三点呼应找到了'},
+  {date:'12-22',char:'永',note:'侧笔起笔轻了'},
+  {date:'12-21',char:'和',note:'右边的口再收一点'},
+  {date:'12-20',char:'书',note:'硬笔换毛笔第一天'}
+];
 const NOTIFS=[
   {id:1,type:'like',who:'临池不辍',post:1,time:'1 小时前',read:false},
   {id:2,type:'comment',who:'一苇',post:1,tx:'同感，我也在练这个。',time:'40 分钟前',read:false},
@@ -498,9 +679,134 @@ const state={mode:'single',screen:1,tab:'hot',q:'',
   ft:'all',fs:'all',cat:false,catLevel:'topic',catTopic:'',
   post:1,back:1,list:{kind:'char',char:''},
   shot:false,shotName:'',settings:false,
+  topic:'',topicBack:1,mountBack:3,
   checked:false,streak:3,
+  user:'',userBack:1,ckBack:1,
+  me:ME,loginBack:1,                // me=null 就是未登录；默认登录演示账号「我」
+  auth:{tab:'phone',phone:'',code:'',email:'',sent:false,left:0,err:''},
+  pf:{nick:'',bio:''},
   liked:new Set([2]),followed:new Set(['墨池小筑','一苇']),
-  draft:{img:'',char:'',topic:TOPICS[0],script:SCRIPTS[0],caption:''}};
+  loading:0,broken:new Set(),delConfirm:false,
+  zoomOpen:false,zoom:false,zoomReturn:false,
+  draft:{img:'',w:0,h:0,char:'',topic:TOPICS[0],script:SCRIPTS[0],caption:'',mount:{kind:'none',pad:1,seal:true}}};
+
+/* ---------- 演示开关：模拟断网 / 慢网 / 图裂 ----------
+   原型阶段没有后端，这三种状态只能靠开关造出来验收；接了真后端后整块删掉。
+   故意不写进 localStorage —— 刷新就恢复，免得用户以为「卡住了」。 */
+const demo={offline:false,slow:false,broken:false};
+const DATA_SCREENS=[1,2,4,5,6,8,9,10];     // 这些屏要「取数据」，才可能加载中 / 失败
+let loadTimer=null;
+function maybeLoad(n){
+  if(loadTimer){clearTimeout(loadTimer);loadTimer=null;}
+  if(!demo.slow||DATA_SCREENS.indexOf(n)<0){state.loading=0;return;}
+  state.loading=n;
+  loadTimer=setTimeout(()=>{
+    loadTimer=null;state.loading=0;
+    render();
+    say(demo.offline?'加载失败，网络不通':'内容已加载');
+  },900);
+}
+
+/* ---------- 加载态 / 错误态 / 图裂 / 被删 的骨架 ---------- */
+function skCard(h){
+  return `<span class="sk-card"><span class="sk-img" style="height:${h}px"></span>
+    <span class="sk-meta"><span class="sk-av"></span><span class="sk-ln"></span><span class="sk-ln w60"></span></span></span>`;
+}
+function skeletonFeed(n){
+  const hs=[150,196,128,172,140,188],cols=[[],[]];
+  for(let i=0;i<n;i++)cols[i%2].push(hs[i%hs.length]);
+  return `<div class="masonry" role="status" aria-busy="true" aria-label="正在加载作品">
+    ${cols.map(c=>`<div class="col">${c.map(skCard).join('')}</div>`).join('')}</div>`;
+}
+function skeletonRows(n){
+  return `<div class="card" role="status" aria-busy="true" aria-label="正在加载">
+    ${Array.from({length:n},()=>`<span class="sk-row"><span class="sk-av"></span>
+      <span class="sk-col"><span class="sk-ln"></span><span class="sk-ln w40"></span></span></span>`).join('')}</div>`;
+}
+function errBlock(what){
+  return `<div class="err-block" role="alert">
+    <span class="eb-ico" aria-hidden="true">!</span>
+    <b>网络不通，${esc(what)}没加载出来</b>
+    <i>检查网络后点「重试」</i>
+    <button class="btn soft" data-act="retry">重试</button>
+    <p class="hint">演示原型：这是设置里的「模拟断网」造出来的，关掉它就恢复。</p>
+  </div>`;
+}
+function brokenPic(label){
+  return `<span class="img-broken" role="img" aria-label="${esc(label)}">
+    <span class="ib-ico" aria-hidden="true">!</span><span class="ib-tx">图片加载失败</span></span>`;
+}
+/* 图片统一出口：真图 / 占位 SVG / 演示裂图 / 已裂占位，都从这里走。
+   lazy=true 只给瀑布流卡片用：列表里几十张图不能一次全下；详情页和灯箱是主内容，不懒加载。
+   aspect-ratio 写死宽高比 —— 图片没下完前先占住位置，瀑布流不会被撑开再塌回去（CLS）。 */
+function picOf(p,cls,label,key,lazy){
+  const k=key||('p'+p.id);
+  if(state.broken.has(k))return brokenPic(label);
+  if(demo.broken)return `<img class="${cls}" data-pic="${esc(k)}" src="data:image/png;base64,ZZZZ" alt="${esc(label)}"${lazy?' loading="lazy" decoding="async"':''} onerror="window.imgFail(this)">`;
+  if(p.img){
+    const ar=lazy?` style="aspect-ratio:1/${artRatio(p).toFixed(4)}"`:'';
+    return `<img class="${cls}" data-pic="${esc(k)}" src="${esc(p.img)}" alt="${esc(label)}"${ar}${lazy?' loading="lazy" decoding="async"':''} onerror="window.imgFail(this)">`;
+  }
+  return art(p);
+}
+/* 图裂：记下来（下次 render 直接画占位），当场把节点换掉（不用等重绘）。
+   ② / ⑦ 的「重新加载图片」按钮是跟着 state.broken 渲染的 —— 光换节点不重绘的话，
+   用户只看到裂图占位、看不到重试出口（走查抓到过）。 */
+window.imgFail=function(el){
+  const k=el.getAttribute('data-pic');
+  if(!k)return;
+  const first=!state.broken.has(k);
+  if(first){state.broken.add(k);say('图片加载失败');}
+  const box=document.createElement('span');
+  box.innerHTML=brokenPic(el.getAttribute('alt')||'图片');
+  if(el.parentNode)el.parentNode.replaceChild(box.firstChild,el);
+  if(first&&(state.screen===2||state.screen===7))render();
+};
+function delBlock(){
+  return `<div class="del-block">
+    <b>这件作品已被删除</b>
+    <i>作者删掉了它，或者它本来就不存在。</i>
+    <button class="btn soft" data-act="delback">返回</button>
+  </div>`;
+}
+function delSheet(){
+  return `<div class="sheet-mask" data-act="delcancel"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="删除作品" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-h"><button data-act="delcancel">取消</button><h2>删除作品</h2><span class="ph"></span></div>
+    <div class="sheet-b">
+      <p class="del-q">确定删除这件作品？</p>
+      <p class="hint">删除后不能恢复，点赞和评论会一起删掉。</p>
+      <button class="btn" data-act="deldone">删除</button>
+    </div>
+  </div>`;
+}
+function delPost(id){
+  const i=POSTS.findIndex(p=>p.id===id);
+  if(i<0)return;
+  const p=POSTS[i];
+  POSTS.splice(i,1);
+  delete COMMENTS[id];
+  state.liked.delete(id);
+  NOTIFS.forEach(n=>{if(n.post===id)n.post=0;});     // 0 = 作品已删，点进去看到「已被删除」
+  state.delConfirm=false;
+  render();
+  say('已删除「'+p.char+'」字作品');
+}
+/* ---------- 灯箱：详情页大图点开看笔锋 ----------
+   只做「适应屏幕 / 原始大小」两档 + 关闭；双指捏合、双击放大留到真机阶段（要真手势事件）。 */
+function lightbox(){
+  const p=POSTS.find(x=>x.id===state.post);
+  if(!p)return '';
+  return `<div class="lightbox" role="dialog" aria-modal="true" aria-label="作品大图" tabindex="-1">
+    <div class="lb-bar">
+      <span class="lb-t">${esc(p.author)} ·「${esc(p.char)}」</span>
+      <button data-act="zoomtoggle" aria-pressed="${state.zoom?'true':'false'}">${state.zoom?'适应屏幕':'原始大小'}</button>
+      <button class="lb-x" data-act="zoomclose" aria-label="关闭大图">${I.clear}</button>
+    </div>
+    <div class="lb-stage${state.zoom?' zoom':''}">${picOf(p,'lb-img','「'+p.char+'」字作品大图')}</div>
+  </div>`;
+}
 
 /* ---------- 每日一字 ----------
    字表与算法必须与字典保持一致（jiya-calligraphy/data/manifest.js 的 JIYA_CHARS
@@ -536,23 +842,32 @@ const filtering=()=>state.ft!=='all'||state.fs!=='all';
 function filterLabel(){
   return (state.ft==='all'?'全部话题':state.ft)+' · '+(state.fs==='all'?'全部书体':state.fs);
 }
+function sayFilter(){
+  say(`筛选：${filterLabel()}，共 ${feedList().length} 件作品`);
+}
 function emptyReason(){
   const q=state.q.trim();
-  if(q)return `没找到和「${q}」有关的作品 · 换个词试试`;
+  if(q)return {tx:`没找到和「${q}」有关的作品 · 换个词试试`,cta:{act:'qclear',label:'清空搜索'}};
   const followedHasPost=POSTS.some(p=>state.followed.has(p.author));
-  if(state.tab==='follow'&&!followedHasPost)return '你关注的人还没发作品 · 去「点赞最多」看看';
-  if(state.ft!=='all'&&state.fs!=='all')return `「${state.ft}」里还没有${state.fs}作品 · 换个筛选`;
-  if(state.ft!=='all')return `「${state.ft}」下还没有作品 · 换个话题或看全部`;
-  if(state.fs!=='all')return `还没有${state.fs}作品 · 换个书体或看全部`;
-  return '还没有作品';
+  if(state.tab==='follow'&&!followedHasPost)return {tx:'你关注的人还没发作品',cta:{tab:'hot',label:'去看点赞最多'}};
+  if(state.ft!=='all'||state.fs!=='all')return {tx:`${filterLabel()} 下还没有作品`,cta:{act:'catreset',label:'看全部作品'}};
+  return {tx:'社区里还没有作品',cta:{go:3,label:'发布第一件作品'}};
+}
+/* 空态统一带一个「下一步」按钮：只写一句「没有」等于把用户晾在那儿 */
+function emptyBlockHTML(e,extra){
+  const c=e.cta;
+  const btn=c?`<button class="btn soft"${c.go?` data-go="${c.go}"`:''}${c.act?` data-act="${c.act}"`:''}${c.tab?` data-tab="${c.tab}"`:''}>${esc(c.label)}</button>`:'';
+  return `<div class="empty-block"${extra||''}><span class="eb-tx">${esc(e.tx)}</span>${btn}</div>`;
 }
 function masonryHTML(list){
   return `<div class="masonry">${twoCols(list).map(c=>`<div class="col">${c.map(pcard).join('')}</div>`).join('')}</div>`;
 }
 function feedHTML(){
+  if(state.loading===1)return skeletonFeed(6);
+  if(demo.offline)return errBlock('作品');
   const list=feedList(),q=state.q.trim();
   const head=q?`<p class="res">「${esc(q)}」找到 ${list.length} 条</p>`:'';
-  return head+(list.length?masonryHTML(list):`<div class="empty-block">${esc(emptyReason())}</div>`);
+  return head+(list.length?masonryHTML(list):emptyBlockHTML(emptyReason()));
 }
 
 /* ---------- 作品占位图：宣纸 + 界格 + 楷体字 + 印章（SVG 自绘，无版权问题） ---------- */
@@ -569,7 +884,7 @@ function artBox(p){
   const rows=v?Math.ceil(chars.length/cols):1;
   return {chars,v,cols,rows,W:36+cols*100,H:36+rows*100+30};
 }
-function artRatio(p){const b=artBox(p);return b.H/b.W;}     // 高/宽，瀑布流按它累计列高
+function artRatio(p){return (p.img&&p.w&&p.h)?p.h/p.w:artBox(p).H/artBox(p).W;}     // 高/宽，瀑布流按它累计列高
 function art(p){
   const P=PAPERS[(p.paper||0)%PAPERS.length],b=artBox(p),cell=100,pad=18;
   let g='';
@@ -595,10 +910,35 @@ function twoCols(list){
   return cols;
 }
 
+/* ---------- 装裱合成（DOM/CSS，零依赖） ---------- */
+function fanClip(){
+  const R=100,r=46,a0=-72,a1=72,pts=[];
+  for(let i=0;i<=24;i++){const a=(a0+(a1-a0)*i/24)*Math.PI/180;pts.push((50+R*Math.sin(a)/2)+'% '+(96-R*Math.cos(a)/2)+'%');}
+  for(let i=24;i>=0;i--){const a=(a0+(a1-a0)*i/24)*Math.PI/180;pts.push((50+r*Math.sin(a)/2)+'% '+(96-r*Math.cos(a)/2)+'%');}
+  return 'polygon('+pts.join(',')+')';
+}
+function mountHTML(pic,m){
+  if(!m||m.kind==='none')return pic;
+  const pad=[10,18,28][m.pad==null?1:m.pad];
+  const heart=`<div class="m-heart"${m.kind==='fan'?' style="clip-path:'+fanClip()+'"':''}>${pic}</div>`;
+  const seal=m.seal?'<span class="m-seal" aria-hidden="true">吉</span>':'';
+  const axis=m.kind==='scroll'?'<span class="m-axis" aria-hidden="true"></span>':'';
+  return `<div class="mount m-${m.kind}" style="--pad:${pad}px">${axis}<div class="m-silk">${heart}</div>${axis}${seal}</div>`;
+}
+const mountName=k=>{const x=MOUNTS.find(v=>v.k===k);return x?x.name:k;};
+
+/* ---------- 打卡日历：最近 28 天，最后 min(days,28) 天是打了的 ---------- */
+function calendar(days){
+  const n=Math.max(0,Math.min(28,days|0));
+  let cells='';
+  for(let i=27;i>=0;i--)cells+=`<span class="cal-d ${i<n?'on':''}"></span>`;
+  return `<div class="cal-grid" role="img" aria-label="最近 28 天里有 ${n} 天打卡">${cells}</div>`;
+}
+
 /* ---------- 作品卡片 ---------- */
 function pcard(p){
   const on=state.liked.has(p.id);
-  const pic=p.img?`<img class="art" src="${esc(p.img)}" alt="${esc('「'+p.char+'」字作品照片')}">`:art(p);
+  const pic=picOf(p,'art','「'+p.char+'」字作品照片',null,true);
   return `<button class="pcard" data-post="${p.id}" aria-label="${esc(p.author+' 的「'+p.char+'」字作品，'+(p.today?'今日发布，':'')+(on?'已':'未')+'点赞 '+p.likes+' 次')}">
     <span class="artwrap">${pic}<span class="ch" aria-hidden="true">${esc(p.char)}</span>${p.today?'<span class="badge" aria-hidden="true">今日</span>':''}</span>
     <span class="meta"><span class="av" aria-hidden="true">${esc(firstChar(p.author))}</span>
@@ -630,6 +970,8 @@ function sheet(){
     rows+=TOPICS.map(x=>`<button class="srow" data-drill="${esc(x)}" aria-pressed="${state.ft===x?'true':'false'}">
       <span class="sn">${esc(x)}</span><span class="sc">${countTopic(x)}</span><span class="chev" aria-hidden="true">${I.chev}</span></button>`).join('');
   }else{
+    rows+=`<button class="srow" data-topicgo="${esc(t)}" aria-label="看话题「${esc(t)}」的全部作品">
+      <span class="sn">看「${esc(t)}」的话题页</span><span class="chev" aria-hidden="true">${I.chev}</span></button>`;
     rows+=`<button class="srow" data-selscript="all" aria-pressed="${state.fs==='all'?'true':'false'}">
       <span class="sn">全部书体</span><span class="sc">${countScript(t,'all')}</span></button>`;
     rows+=SCRIPTS.map(s=>`<button class="srow" data-selscript="${esc(s)}" aria-pressed="${state.fs===s?'true':'false'}">
@@ -680,6 +1022,14 @@ function settingsPanel(){
         <button data-motion="auto">动效开</button><button data-motion="reduce">减少动效</button>
       </div></div>
       <p class="hint">和字典共用同一套偏好，改了这边字典也跟着变。</p>
+      <p class="demo-h">演示开关（原型阶段用，接后端后删掉）</p>
+      <div class="sw-row"><span class="tx"><b>模拟断网</b><i>看列表 / 详情加载失败时的样子</i></span>
+        <button class="switch" role="switch" aria-checked="${demo.offline?'true':'false'}" data-demo="offline" aria-label="模拟断网"></button></div>
+      <div class="sw-row"><span class="tx"><b>模拟慢网</b><i>进屏先出骨架屏，0.9 秒后出内容</i></span>
+        <button class="switch" role="switch" aria-checked="${demo.slow?'true':'false'}" data-demo="slow" aria-label="模拟慢网"></button></div>
+      <div class="sw-row"><span class="tx"><b>模拟图片裂了</b><i>看图片加载失败时的占位</i></span>
+        <button class="switch" role="switch" aria-checked="${demo.broken?'true':'false'}" data-demo="broken" aria-label="模拟图片裂了"></button></div>
+      <p class="hint">三个开关刷新页面后都会自动关掉。</p>
     </div>
   </div>`;
 }
@@ -701,10 +1051,11 @@ function s1(){
         <span class="sb-ic" aria-hidden="true">${I.search}</span>
       </div>
       <div class="checkin">
-        <button class="me" data-tab="mine" aria-label="我的">${esc(firstChar(ME))}</button>
-        <button class="ck-tx" data-act="dailyall" aria-label="${esc('今日一字「'+ch+'」，看这个字的作品')}">
-          <b>今日一字「${esc(ch)}」</b><i>已连续 ${state.streak} 天</i>
-        </button>
+        <button class="me" data-tab="mine" aria-label="${state.me?'我的':'还没登录'}">${esc(firstChar(state.me)||'?')}</button>
+        <span class="ck-tx">
+          <button class="ck-line" data-act="dailyall" aria-label="${esc('今日一字「'+ch+'」，看这个字的作品')}"><b>今日一字「${esc(ch)}」</b></button>
+          <button class="ck-line sub" data-act="checkinlog" aria-label="${esc('已连续 '+state.streak+' 天，看打卡记录')}">已连续 ${state.streak} 天<span aria-hidden="true">›</span></button>
+        </span>
         <button class="ck-btn ${state.checked?'on':''}" data-act="checkin" aria-pressed="${state.checked?'true':'false'}">${state.checked?'今日已签':'签到'}</button>
       </div>
       <button class="catbtn ${filtering()?'on':''}" data-act="cat" aria-haspopup="dialog" aria-expanded="${state.cat?'true':'false'}">
@@ -722,22 +1073,37 @@ function s1(){
 
 /* ---------- ② 作品详情 ---------- */
 function s2(){
-  const p=POSTS.find(x=>x.id===state.post)||POSTS[0];
+  const p=POSTS.find(x=>x.id===state.post);
+  if(state.loading===2||demo.offline||!p){
+    const inner=state.loading===2
+      ? `<div role="status" aria-busy="true" aria-label="正在加载作品">${skCard(240)}</div>`
+      : demo.offline?errBlock('作品'):delBlock();
+    return `<div class="ios" id="ios">${statusBar()}
+      ${bar(state.back,'返回','作品','',true)}
+      <div class="ios-body detail" data-screen="2">${inner}</div>
+      <div class="ios-home" aria-hidden="true"></div>
+    </div>`;
+  }
   const on=state.liked.has(p.id),fo=state.followed.has(p.author);
   const cs=COMMENTS[p.id]||[];
-  const pic=p.img?`<img class="art-full" src="${esc(p.img)}" alt="${esc('「'+p.char+'」字作品照片')}">`:art(p);
+  const canDel=!!state.me&&p.author===state.me;
+  const pic=mountHTML(picOf(p,'art-full','「'+p.char+'」字作品照片'),p.mount);
+  const zoomBtn=state.broken.has('p'+p.id)
+    ? pic
+    : `<button class="zoom-btn" data-act="zoom" aria-label="放大看「${esc(p.char)}」字作品大图">${pic}</button>`;
   return `<div class="ios" id="ios">${statusBar()}
-    ${bar(state.back,'返回','作品','',true)}
+    ${bar(state.back,'返回','作品',canDel?'删除':'',false,canDel?'delasks':'')}
     <div class="ios-body detail" data-screen="2">
-      ${pic}
+      ${zoomBtn}
+      ${state.broken.has('p'+p.id)?'<button class="btn soft" data-act="imgretry" style="margin-top:10px">重新加载图片</button>':''}
       <div class="pauthor">
-        <span class="av" aria-hidden="true">${esc(firstChar(p.author))}</span>
-        <span class="who"><span class="nm">${esc(p.author)}</span><span class="tm">${esc(p.time)}</span></span>
+        <button class="av" data-user="${esc(p.author)}" aria-label="看 ${esc(p.author)} 的主页">${esc(firstChar(p.author))}</button>
+        <button class="who" data-user="${esc(p.author)}" aria-label="看 ${esc(p.author)} 的主页"><span class="nm">${esc(p.author)}</span><span class="tm">${esc(p.time)}</span></button>
         <button class="fbtn ${fo?'on':''}" data-follow="${esc(p.author)}" aria-pressed="${fo?'true':'false'}">${fo?'已关注':'关注'}</button>
       </div>
       <div class="tags">
         <span class="tag"><span class="k">${esc(p.char)}</span>写的是这个字</span>
-        <span class="tag"># ${esc(p.topic)}</span>
+        <button class="tag" data-topicgo="${esc(p.topic)}" aria-label="看话题「${esc(p.topic)}"># ${esc(p.topic)}</button>
         <span class="tag">${esc(p.script)}</span>
         ${p.today?'<span class="tag">今日</span>':''}
       </div>
@@ -756,6 +1122,8 @@ function s2(){
       <button class="send" data-act="comment">发送</button>
     </div>
     <div class="ios-home" aria-hidden="true"></div>
+    ${state.delConfirm?delSheet():''}
+    ${state.zoomOpen?lightbox():''}
   </div>`;
 }
 
@@ -776,7 +1144,8 @@ function s3(){
           ? `<img src="${esc(d.img)}" alt="已选的照片">`
           : `<button class="ph" data-act="pick">${I.camera}<span>选择照片<b>（必填）</b></span></button>`}
       </div>
-      ${d.img?'<button class="btn soft" data-act="pick" style="margin-top:10px;width:100%">换一张</button>':''}
+      ${d.img?`<button class="btn soft" data-act="pick" style="margin-top:10px;width:100%">换一张</button>
+      <button class="btn soft" data-act="mount" style="margin-top:8px;width:100%">装裱：${esc(mountName((d.mount||{}).kind||'none'))}</button>`:''}
       <div class="field">
         <div class="lb">写的是哪个字（必填）</div>
         <input id="fChar" value="${esc(d.char)}" placeholder="例如：永" maxlength="4">
@@ -810,7 +1179,7 @@ function s3(){
 function listItems(){
   const k=state.list.kind;
   if(k==='char')return worksOf(state.list.char);
-  if(k==='mine')return POSTS.filter(p=>p.author===ME);
+  if(k==='mine')return POSTS.filter(p=>p.author===state.me);
   if(k==='liked')return POSTS.filter(p=>state.liked.has(p.id));
   return [];
 }
@@ -823,18 +1192,23 @@ function listTitle(){
 }
 function listEmpty(){
   const k=state.list.kind;
-  if(k==='char')return `社区里还没有「${state.list.char}」字作品`;
-  if(k==='mine')return '你还没发过作品';
-  if(k==='liked')return '你还没赞过作品';
-  return '没有作品';
+  if(k==='char')return {tx:`社区里还没有「${state.list.char}」字作品`,cta:{act:'postchar',label:`写一张「${state.list.char}」发上来`}};
+  if(k==='mine')return {tx:'你还没发过作品',cta:{go:3,label:'去发布第一件作品'}};
+  if(k==='liked')return {tx:'你还没赞过作品',cta:{tab:'hot',label:'去首页逛逛'}};
+  return {tx:'没有作品',cta:null};
 }
 function s4(){
   const list=listItems(),isChar=state.list.kind==='char';
+  let body;
+  if(state.loading===4)body=skeletonFeed(4);
+  else if(demo.offline)body=errBlock('作品');
+  else if(list.length)body=masonryHTML(list);
+  else body=emptyBlockHTML(listEmpty(),' style="padding-top:56px"');
   return `<div class="ios" id="ios">${statusBar()}
     ${bar(state.back,'返回',listTitle(),'',true)}
     <div class="ios-body" data-screen="4">
-      ${list.length?masonryHTML(list):`<div class="empty-block" style="padding-top:56px">${esc(listEmpty())}</div>`}
-      ${isChar?`<button class="btn soft" data-act="postchar" style="margin-top:14px">写一张「${esc(state.list.char)}」发上来</button>`:''}
+      ${body}
+      ${isChar&&list.length?`<button class="btn soft" data-act="postchar" style="margin-top:14px">写一张「${esc(state.list.char)}」发上来</button>`:''}
       <p class="foot-note">演示原型 · 作品图是程序生成的占位</p>
     </div>
     <div class="ios-home" aria-hidden="true"></div>
@@ -843,14 +1217,50 @@ function s4(){
 
 /* ---------- ⑤ 我的 ---------- */
 function s5(){
-  const mine=POSTS.filter(p=>p.author===ME);
+  // 加载 / 断网：设置入口必须留着，不然断网时连演示开关都关不掉
+  if(state.loading===5||demo.offline){
+    return `<div class="ios" id="ios">${statusBar()}
+    ${plainBar('我的')}
+    <div class="ios-body" data-screen="5">
+      ${state.loading===5?skeletonRows(3):errBlock('你的资料')}
+      <div class="card me-list" style="margin-top:14px">
+        <button class="row" data-act="settings"><span class="ico" aria-hidden="true">${I.gear}</span><span class="tx"><b>设置</b><i>外观 / 字号 / 动效</i></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
+      </div>
+    </div>
+    ${tabbar()}
+    <div class="ios-home" aria-hidden="true"></div>
+    ${state.settings?settingsPanel():''}
+  </div>`;
+  }
+  if(!state.me){
+    return `<div class="ios" id="ios">${statusBar()}
+    ${plainBar('我的')}
+    <div class="ios-body" data-screen="5">
+      <div class="me-card">
+        <span class="av" aria-hidden="true">?</span>
+        <span class="me-tx"><b>还没登录</b><i>登录后可以发布作品、点赞、关注、打卡</i></span>
+      </div>
+      <button class="btn" data-act="loginentry" style="margin-top:14px">登录 / 注册</button>
+      <div class="card me-list" style="margin-top:14px">
+        <button class="row" data-act="settings"><span class="ico" aria-hidden="true">${I.gear}</span><span class="tx"><b>设置</b><i>外观 / 字号 / 动效</i></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
+      </div>
+      <p class="foot-note">演示原型 · 登录是前端骨架，未接真实账号</p>
+    </div>
+    ${tabbar()}
+    <div class="ios-home" aria-hidden="true"></div>
+    ${state.settings?settingsPanel():''}
+  </div>`;
+  }
+  const me=state.me;
+  const mine=POSTS.filter(p=>p.author===me);
   const got=mine.reduce((s,p)=>s+p.likes,0);
+  const bio=(USERS[me]||{}).bio;
   return `<div class="ios" id="ios">${statusBar()}
     ${plainBar('我的')}
     <div class="ios-body" data-screen="5">
       <div class="me-card">
-        <span class="av" aria-hidden="true">${esc(firstChar(ME))}</span>
-        <span class="me-tx"><b>${esc(ME)}</b><i>演示账号 · 还没写简介</i></span>
+        <span class="av" aria-hidden="true">${esc(firstChar(me))}</span>
+        <span class="me-tx"><b>${esc(me)}</b><i>${esc(bio||'演示账号 · 还没写简介')}</i></span>
       </div>
       <div class="stat3">
         <button data-act="mylist" data-kind="mine" aria-label="我的作品 ${mine.length} 件"><b>${mine.length}</b><i>我的作品</i></button>
@@ -860,9 +1270,11 @@ function s5(){
       <div class="card me-list">
         <button class="row" data-act="mylist" data-kind="mine"><span class="tx"><b>我的作品</b></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
         <button class="row" data-act="mylist" data-kind="liked"><span class="tx"><b>我赞过的</b></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
+        <button class="row" data-act="checkinlog"><span class="ico" aria-hidden="true">${I.cal}</span><span class="tx"><b>每日打卡</b><i>已连续 ${state.streak} 天 · 历史记录</i></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
         <button class="row" data-act="settings"><span class="ico" aria-hidden="true">${I.gear}</span><span class="tx"><b>设置</b><i>外观 / 字号 / 动效</i></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
+        <button class="row" data-act="logout"><span class="tx"><b class="logout">退出登录</b></span><span class="chev" aria-hidden="true">${I.chev}</span></button>
       </div>
-      <p class="foot-note">演示原型 · 账号、简介与退出登录等接后端后启用 · 累计获赞 ${got}</p>
+      <p class="foot-note">演示原型 · 登录是前端骨架 · 累计获赞 ${got}</p>
     </div>
     ${tabbar()}
     <div class="ios-home" aria-hidden="true"></div>
@@ -873,23 +1285,30 @@ function s5(){
 /* ---------- ⑥ 消息 ---------- */
 function notifText(n){
   const p=n.post?POSTS.find(x=>x.id===n.post):null;
-  if(n.type==='like')return `赞了你的「${p?p.char:'?'}」字作品`;
-  if(n.type==='comment')return `评论了你的「${p?p.char:'?'}」字作品：${n.tx||''}`;
+  // 走查抓到过：作品被删后拼出「赞了你的已删除的作品字作品」这种病句
+  const what=p?'「'+p.char+'」字作品':'一件已删除的作品';
+  if(n.type==='like')return '赞了你的'+what;
+  if(n.type==='comment')return '评论了你的'+what+'：'+(n.tx||'');
   return '关注了你';
 }
 function s6(){
   const unread=NOTIFS.filter(n=>!n.read).length;
-  return `<div class="ios" id="ios">${statusBar()}
-    ${plainBar('消息','全部已读','readall')}
-    <div class="ios-body" data-screen="6">
-      ${NOTIFS.length
-        ? `<div class="card">${NOTIFS.map(n=>`<button class="row ntf ${n.read?'':'unread'}" data-notif="${n.id}"
+  let body;
+  if(state.loading===6)body=skeletonRows(4);
+  else if(demo.offline)body=errBlock('消息');
+  else if(NOTIFS.length)
+    body=`<div class="card">${NOTIFS.map(n=>`<button class="row ntf ${n.read?'':'unread'}" data-notif="${n.id}"
             aria-label="${esc(n.who+' '+notifText(n)+'，'+n.time+(n.read?'':'，未读'))}">
             <span class="av" aria-hidden="true">${esc(firstChar(n.who))}</span>
             <span class="tx"><b>${esc(n.who)}</b><i>${esc(notifText(n))}</i></span>
             <span class="tm">${esc(n.time)}</span>
-          </button>`).join('')}</div>`
-        : '<div class="empty-block">还没有消息</div>'}
+          </button>`).join('')}</div>`;
+  else body=`<div class="empty-block"><span class="eb-tx">还没有消息</span></div>
+      <p class="hint" style="text-align:center">有人赞你、评论你或关注你时，会出现在这里。</p>`;
+  return `<div class="ios" id="ios">${statusBar()}
+    ${plainBar('消息','全部已读','readall')}
+    <div class="ios-body" data-screen="6">
+      ${body}
       <p class="foot-note">演示原型 · 消息为假数据${unread?` · ${unread} 条未读`:''}</p>
     </div>
     ${tabbar()}
@@ -897,39 +1316,384 @@ function s6(){
   </div>`;
 }
 
-const SCREENS=[null,s1,s2,s3,s4,s5,s6];
-const CAPS=['','① 社区首页','② 作品详情','③ 发布作品','④ 作品列表','⑤ 我的','⑥ 消息'];
-const OVERVIEW=[1,2,3,5,6];
+/* ---------- ⑦ 作品装裱 ---------- */
+function s7(){
+  const d=state.draft,m=d.mount||{kind:'none',pad:1,seal:true};
+  const txt=(d.char||'永').trim()||'永';
+  const pic=picOf({id:0,img:d.img,char:Array.from(txt)[0],text:txt,layout:'v',paper:0},'art-full','已选的作品照片','draft');
+  const cur=MOUNTS.find(x=>x.k===m.kind)||MOUNTS[0];
+  return `<div class="ios" id="ios">${statusBar()}
+    ${bar(state.mountBack,'返回','作品装裱','',true)}
+    <div class="ios-body" data-screen="7">
+      <div class="mstage">${mountHTML(pic,m)}</div>
+      ${state.broken.has('draft')?'<button class="btn soft" data-act="imgretry" style="margin:10px 0 0;width:100%">重新加载图片</button>':''}
+      <div class="field">
+        <div class="lb">形态</div>
+        <div class="pickers">
+          ${MOUNTS.map(x=>`<button class="pill ${m.kind===x.k?'on':''}" data-mount="${x.k}" aria-pressed="${m.kind===x.k?'true':'false'}">${x.name}</button>`).join('')}
+        </div>
+        <p class="hint">${esc(cur.desc)}</p>
+      </div>
+      <div class="field">
+        <div class="lb">留白</div>
+        <div class="pickers">
+          ${PADS.map(x=>`<button class="pill ${m.pad===x.k?'on':''}" data-pad="${x.k}" aria-pressed="${m.pad===x.k?'true':'false'}"${m.kind==='none'?' disabled aria-disabled="true"':''}>${x.name}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="lb">印章</div>
+        <div class="pickers">
+          <button class="pill ${m.seal?'on':''}" data-seal="1" aria-pressed="${m.seal?'true':'false'}"${m.kind==='none'?' disabled aria-disabled="true"':''}>盖印</button>
+          <button class="pill ${m.seal?'':'on'}" data-seal="0" aria-pressed="${m.seal?'false':'true'}"${m.kind==='none'?' disabled aria-disabled="true"':''}>不盖</button>
+        </div>
+      </div>
+      <p class="foot-note">演示原型 · 预览用 DOM 合成，导出图片与是否另存一份等 D4 拍板</p>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ⑧ 话题页 ---------- */
+function s8(){
+  const t=state.topic;
+  const list=POSTS.filter(p=>p.topic===t);
+  const info=TOPIC_INFO[t]||{desc:'这个话题下的作品。',rule:''};
+  let body;
+  if(state.loading===8)body=skeletonFeed(4);
+  else if(demo.offline)body=errBlock('话题下的作品');
+  else if(list.length)body=masonryHTML(list);
+  else body=emptyBlockHTML({tx:`「${t}」下还没有作品`,cta:{act:'topicpost',label:`写一张发到「${t}」`}});
+  return `<div class="ios" id="ios">${statusBar()}
+    ${bar(state.topicBack,'返回','话题','',true)}
+    <div class="ios-body" data-screen="8">
+      <div class="topic-h">
+        <h2># ${esc(t)}</h2>
+        <p>${esc(info.desc)}</p>
+        <div class="topic-meta"><span>${list.length} 件作品</span>${info.rule?`<span>${esc(info.rule)}</span>`:''}</div>
+      </div>
+      ${body}
+      <p class="foot-note">演示原型 · 作品图是程序生成的占位</p>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ⑨ 书友主页 ---------- */
+function s9(){
+  const name=state.user,info=USERS[name]||{bio:'',fans:0,following:0,days:0};
+  const works=POSTS.filter(p=>p.author===name);
+  const fo=state.followed.has(name),isMe=name===state.me;
+  const fans=info.fans+(fo?1:0);
+  let body;
+  if(state.loading===9)body=skeletonFeed(4);
+  else if(demo.offline)body=errBlock('这位书友的作品');
+  else if(works.length)body=masonryHTML(works);
+  else body=`<div class="empty-block"><span class="eb-tx">${esc(name)} 还没发作品</span></div>`;
+  return `<div class="ios" id="ios">${statusBar()}
+    ${bar(state.userBack,'返回','书友','',true)}
+    <div class="ios-body" data-screen="9">
+      <div class="me-card">
+        <span class="av" aria-hidden="true">${esc(firstChar(name))}</span>
+        <span class="me-tx"><b>${esc(name)}</b><i>${esc(info.bio||'还没写简介')}</i></span>
+      </div>
+      <div class="stat3">
+        <span class="st"><b>${works.length}</b><i>作品</i></span>
+        <span class="st"><b>${fans}</b><i>粉丝</i></span>
+        <span class="st"><b>${isMe?state.followed.size:info.following}</b><i>关注</i></span>
+      </div>
+      ${isMe?'':`<button class="fbtn ${fo?'on':''}" data-follow="${esc(name)}" aria-pressed="${fo?'true':'false'}" style="width:100%">${fo?'已关注':'关注'}</button>`}
+      <div class="ios-sec" style="margin-top:14px">
+        <div class="h"><span>打卡日历</span><span style="font-weight:400">连续 ${isMe?state.streak:info.days} 天</span></div>
+        <div class="card">${calendar(isMe?state.streak:info.days)}</div>
+      </div>
+      <div class="ios-sec">
+        <div class="h"><span>作品</span><span style="font-weight:400">${works.length} 件</span></div>
+        ${body}
+      </div>
+      <p class="foot-note">演示原型 · 书友资料是假数据</p>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ⑩ 每日打卡 ---------- */
+function s10(){
+  const ch=dailyChar();
+  const hist=state.loading===10?skeletonRows(3)
+    :demo.offline?errBlock('打卡记录')
+    :CHECKINS.length?`<div class="card">
+          ${CHECKINS.map((c,i)=>`<button class="row" data-ckchar="${esc(c.char)}" aria-label="${esc(c.date+' 打卡「'+c.char+'」'+(c.note?'，'+c.note:''))}">
+            <span class="av" aria-hidden="true" style="font-family:var(--f-kai)">${esc(c.char)}</span>
+            <span class="tx"><b>${esc(c.date)} ·「${esc(c.char)}」</b><i>${esc(c.note||'（没写心得）')}</i></span>
+            <span class="chev" aria-hidden="true">${I.chev}</span>
+          </button>`).join('')}
+        </div>`
+    :`<div class="empty-block"><span class="eb-tx">还没有打卡记录 · 今天写第一个字</span></div>`;
+  return `<div class="ios" id="ios">${statusBar()}
+    ${bar(state.ckBack,'返回','每日打卡','',true)}
+    <div class="ios-body" data-screen="10">
+      <div class="ck-hero">
+        <span class="ck-big" aria-hidden="true">${esc(ch)}</span>
+        <span class="ck-tx">
+          <b>今日一字「${esc(ch)}」</b>
+          <i>已连续 ${state.streak} 天${state.checked?' · 今天已打卡':''}</i>
+        </span>
+        <button class="ck-btn ${state.checked?'on':''}" data-act="checkin" aria-pressed="${state.checked?'true':'false'}">${state.checked?'今日已签':'打卡'}</button>
+      </div>
+      <div class="ios-sec">
+        <div class="h"><span>打卡日历</span><span style="font-weight:400">最近 28 天</span></div>
+        <div class="card">${calendar(state.streak)}</div>
+      </div>
+      <div class="ios-sec">
+        <div class="h"><span>历史记录</span><span style="font-weight:400">${CHECKINS.length} 条</span></div>
+        ${hist}
+      </div>
+      <p class="foot-note">演示原型 · 历史记录是假数据，打卡只存在本页内存里</p>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ⑪ 登录 ----------
+   三种入口都是真流程（校验、倒计时、错误提示都是真的），只有「验证码固定 123456」是演示。
+   平台硬约束：微信与手机号会成两个账号（不支持账号绑定），真接账号必须走 WorkBuddy 发布。 */
+const DEMO_CODE='123456';
+let codeTimer=null;
+/* 默认昵称必须落在 2–12 字：⑫ 没有返回按钮，「完成」和「先用默认昵称」都禁用就成了死路。
+   走查抓到过：邮箱 a@b.com 预填昵称「a」（1 字）、长邮箱前缀预填 28 字，两个按钮全禁用。 */
+function defaultNick(raw){
+  let n=String(raw||'').replace(/\s+/g,'').slice(0,12);
+  if(n.length<2)n+='用户';
+  return n.slice(0,12);
+}
+function codeLeft(){return state.auth.left;}
+function sendCode(){
+  const a=state.auth;
+  if(a.tab==='phone'&&!/^1[3-9]\d{9}$/.test(a.phone)){a.err='手机号格式不对，请填 11 位数字';render();return;}
+  if(a.tab==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)){a.err='邮箱格式不对';render();return;}
+  a.err='';a.sent=true;a.left=60;
+  if(codeTimer)clearInterval(codeTimer);
+  codeTimer=setInterval(()=>{
+    a.left=Math.max(0,a.left-1);
+    if(!a.left){clearInterval(codeTimer);codeTimer=null;}
+    const b=document.querySelector('.auth-code');
+    if(b)b.textContent=a.left?a.left+' 秒后重发':'重新获取';
+    if(b)b.disabled=!!a.left;
+  },1000);
+  render();
+  say('验证码已发送，演示验证码是 '+DEMO_CODE);
+}
+function doLogin(){
+  const a=state.auth;
+  if(a.tab==='phone'&&!/^1[3-9]\d{9}$/.test(a.phone)){a.err='先填手机号';render();return;}
+  if(a.tab==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)){a.err='先填邮箱';render();return;}
+  if(a.code!==DEMO_CODE){a.err='验证码不对，演示验证码是 '+DEMO_CODE;render();return;}
+  a.err='';
+  if(codeTimer){clearInterval(codeTimer);codeTimer=null;}
+  state.pf.nick=a.tab==='phone'?a.phone.slice(0,3)+'****'+a.phone.slice(7):defaultNick(a.email.split('@')[0]);
+  state.auth={tab:'phone',phone:'',code:'',email:'',sent:false,left:0,err:''};
+  nav.length=0;go(12);
+  say('登录成功，先完善资料');
+}
+function wxLogin(){
+  if(codeTimer){clearInterval(codeTimer);codeTimer=null;}
+  state.auth={tab:'phone',phone:'',code:'',email:'',sent:false,left:0,err:''};
+  state.pf.nick=defaultNick('微信用户');
+  nav.length=0;go(12);
+  say('微信登录成功，先完善资料');
+}
+function s11(){
+  const a=state.auth;
+  const seg=[['phone','手机号'],['wechat','微信'],['email','邮箱']];
+  let body='';
+  if(a.tab==='wechat'){
+    body=`<button class="auth-wx" data-act="wxlogin"><span class="dot" aria-hidden="true">微</span>微信一键登录</button>
+      <p class="hint" style="margin-top:12px">演示原型：不会真的调起微信。真接账号必须走 WorkBuddy 发布（GitHub Pages 域不能登录）。</p>`;
+  }else{
+    const isP=a.tab==='phone';
+    body=`<input class="auth-in" id="authId" inputmode="${isP?'numeric':'email'}" autocomplete="${isP?'tel':'email'}"
+        value="${esc(isP?a.phone:a.email)}" placeholder="${isP?'手机号（11 位）':'邮箱'}" aria-label="${isP?'手机号':'邮箱'}"
+        ${isP?'maxlength="11"':''}>
+      <div class="auth-row">
+        <input class="auth-in" id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+          value="${esc(a.code)}" placeholder="6 位验证码" aria-label="验证码">
+        <button class="auth-code" data-act="sendcode" ${a.left?'disabled aria-disabled="true"':''}>${a.left?a.left+' 秒后重发':(a.sent?'重新获取':'获取验证码')}</button>
+      </div>
+      <p class="auth-err" role="alert">${esc(a.err)}</p>
+      <button class="btn" data-act="login">登录</button>
+      <p class="hint" style="margin-top:12px">演示原型：验证码统一是 ${DEMO_CODE}，不会真的发短信。${isP?'注意：平台不支持账号绑定，微信和手机号会成两个账号。':''}</p>`;
+  }
+  return `<div class="ios" id="ios">${statusBar()}
+    ${bar(state.loginBack,'返回','登录','',true)}
+    <div class="ios-body" data-screen="11">
+      <div class="auth-h">
+        <h2>登录吉雅书法字典</h2>
+        <p>登录后可以发布作品、点赞、关注书友、每日打卡。</p>
+      </div>
+      <div class="auth-seg" role="group" aria-label="登录方式">
+        ${seg.map(([k,n])=>`<button data-authtab="${k}" class="${a.tab===k?'on':''}" aria-pressed="${a.tab===k?'true':'false'}">${n}</button>`).join('')}
+      </div>
+      ${body}
+      <p class="auth-agree">登录即表示同意《用户协议》与《隐私政策》<br>（演示原型，两份文件都还没写）</p>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- ⑫ 完善资料 ---------- */
+function s12(){
+  const p=state.pf,ok=p.nick.trim().length>=2&&p.nick.trim().length<=12;
+  return `<div class="ios" id="ios">${statusBar()}
+    <div class="ios-bar"><span class="bk"></span><span class="ttl">完善资料</span><span class="rt"></span></div>
+    <div class="ios-body" data-screen="12">
+      <div class="pf-av" aria-hidden="true">${esc(firstChar(p.nick)||'?')}</div>
+      <label class="lb pf-lb" for="pfNick">昵称（必填，2–12 字）</label>
+      <input class="auth-in" id="pfNick" value="${esc(p.nick)}" maxlength="12" placeholder="别人看到的名字" aria-label="昵称">
+      <label class="lb pf-lb" for="pfBio" style="margin-top:14px">简介（可不填，40 字以内）</label>
+      <textarea class="pf-ta" id="pfBio" maxlength="40" placeholder="比如：颜体入门两年">${esc(p.bio)}</textarea>
+      <p class="hint" style="margin-top:10px">昵称会显示在你的作品和主页上，发布后可以再改。</p>
+      <button class="btn" data-act="pfdone" style="margin-top:16px" ${ok?'':'disabled aria-disabled="true"'}>完成</button>
+      <button class="link-btn" data-act="pfskip" ${ok?'':'disabled aria-disabled="true"'}>先用默认昵称「${esc(p.nick.trim())}」</button>
+    </div>
+    <div class="ios-home" aria-hidden="true"></div>
+  </div>`;
+}
+function finishProfile(){
+  const nick=state.pf.nick.trim();
+  if(nick.length<2||nick.length>12)return;
+  state.me=nick;
+  USERS[nick]={bio:state.pf.bio.trim(),fans:0,following:state.followed.size,days:state.streak};
+  state.pf={nick:'',bio:''};
+  afterAuth();
+  say('资料已完善，已登录为 '+nick);
+}
+/* 登录完成后回到「发起登录的那一屏」，不是一律回首页 ——
+   从详情页点赞被拦、从「我的」点登录、从发布页被拦，都该回到原处接着做。 */
+function afterAuth(){
+  const b=state.loginBack;
+  nav.length=0;
+  const back=(b&&b!==11&&b!==12&&SCREENS[b])?b:1;
+  state.screen=back;
+  // 回到 ②/③/⑥/⑩ 时保留滚动位置（原来读到哪还回哪）；① 和 ⑤ 内容整体变了，回顶部
+  render(back===1||back===5?[back]:[]);
+}
+function logout(){
+  if(codeTimer){clearInterval(codeTimer);codeTimer=null;}
+  state.me=null;state.settings=false;nav.length=0;
+  render();
+  say('已退出登录');
+}
+/* 未登录时拦截：跳登录屏并说明原因 */
+function needLogin(why){
+  if(state.me)return false;
+  say(why+'需要先登录');
+  state.loginBack=state.screen;
+  nav.length=0;go(11);
+  return true;
+}
+
+const SCREENS=[null,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12];
+const CAPS=['','① 社区首页','② 作品详情','③ 发布作品','④ 作品列表','⑤ 我的','⑥ 消息','⑦ 作品装裱','⑧ 话题页','⑨ 书友主页','⑩ 每日打卡','⑪ 登录','⑫ 完善资料'];
+const OVERVIEW=[1,2,3,5,6,7,8,9,10];
 
 /* ---------- 滚动位置 ----------
    跨屏保留：逛到一半点进详情，返回时还在原处（首页是根，位置一直留着）。
    只有「新开页」才从顶部开始；列表内容整体换了（换 tab / 换筛选 / 搜索 / 刚发完）也回顶部。
    同一屏原地重绘（点赞、关注、发评论、选胶囊）保留位置。 */
 const scrollMem={};
-function go(n){state.screen=n;render(n===1?[]:[n]);}
-function resetList(){render([1]);}
+/* keep=true 表示「返回」而不是「新开页」：返回时保留这一屏的滚动位置。
+   走查抓到过：② → ⑧ → 返回，② 的位置被清零（原来 go() 一律按新开页处理）。 */
+function go(n,keep){state.screen=n;maybeLoad(n);render(keep||n===1?[]:[n]);}
+function resetList(){maybeLoad(state.screen);render([1]);}
+/* 导航栈：进新屏前把「当前屏自己的返回目标 + 当前屏显示的内容」一起压栈，返回时弹出来恢复。
+   两件事都必须做：
+   1) 返回目标 —— 不压栈的话，从 ⑧ 话题页进详情 → 退回 ⑧ → 再从 ⑧ 退回详情时，
+      详情页的返回目标还指着 ⑧，会在 ⑧ 和详情之间来回跳。
+   2) 屏上的内容（看的是哪件作品 / 哪位书友 / 哪个话题 / 哪个列表）—— 走查抓到过：
+      ②(2号) → ⑧ → ②(4号) → ⑧ → ②(2号) 再一路返回，回到的 ② 显示的还是 2 号而不是 4 号。
+   注意压栈必须在改 state 之前（原来的 openPost / openUser / openTopic 是先改后压，
+   一旦栈里存了内容就会把「新内容」存进去）。 */
+const nav=[];
+function stash(){
+  nav.push({back:state.back,topicBack:state.topicBack,mountBack:state.mountBack,
+            userBack:state.userBack,ckBack:state.ckBack,
+            post:state.post,user:state.user,topic:state.topic,
+            list:{kind:state.list.kind,char:state.list.char}});
+}
+function unstash(){
+  const p=nav.pop();
+  if(!p)return;
+  state.back=p.back;state.topicBack=p.topicBack;state.mountBack=p.mountBack;
+  state.userBack=p.userBack;state.ckBack=p.ckBack;
+  state.post=p.post;state.user=p.user;state.topic=p.topic;state.list=p.list;
+}
 function openList(kind,ch){
-  state.list={kind:kind,char:ch||''};
+  stash();state.list={kind:kind,char:ch||''};
   state.back=state.screen;
   go(4);
 }
 function openPost(id){
-  state.post=id;
+  stash();state.post=id;
   state.back=state.screen;
   go(2);
 }
+function openMount(){stash();state.mountBack=state.screen;go(7);}
+function openUser(name){stash();state.user=name;state.userBack=state.screen;go(9);}
+function openCheckin(){stash();state.ckBack=state.screen;go(10);}
+function openTopic(t){stash();state.topic=t;state.topicBack=state.screen;go(8);}
 function setTab(k){
+  nav.length=0;                       // tab 切换是根导航，栈清空
   state.tab=k;
-  if(k==='mine')go(5);
-  else if(k==='msg')go(6);
-  else{state.screen=1;resetList();}
+  if(k==='mine'){go(5);say('我的');}
+  else if(k==='msg'){go(6);say(`消息，${NOTIFS.filter(n=>!n.read).length} 条未读`);}
+  else{state.screen=1;resetList();say(`已切到「${k==='new'?'最新':'我关注的'}」，共 ${feedList().length} 件`);}
 }
+
+/* ---------- 焦点保持 ----------
+   render() 是整屏 innerHTML 重建，activeElement 一定被冲掉。
+   走查抓到过：点完点赞 / 关注 / 选胶囊 / 切登录方式，焦点直接掉到 body，
+   键盘和 VoiceOver 用户点完就不知道自己在哪。做法：重绘前记下焦点在哪，重绘后放回去。
+   面板 / 灯箱刚打开时焦点进面板；面板刚关掉时焦点回到打开它的那个按钮。 */
+const FOCUS_ATTRS=['act','post','like','follow','user','notif','drill','seltopic','selscript','mount','pad','seal',
+  'pickchar','picktopic','pickscript','shotchar','ckchar','tab','go','authtab','theme','fs','motion','demo','kind'];
+const sigOf=el=>(el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,40);
+function focusKey(el){
+  if(!el||!el.closest)return null;
+  const fr=el.closest('.frame');
+  if(!fr)return null;                                   // 焦点不在原型里（外壳顶栏 / body）
+  const fi=[...document.querySelectorAll('.frame')].indexOf(fr);
+  let sel=null;
+  if(el.id)sel='#'+el.id;
+  else{
+    const d=el.dataset||{};
+    for(const a of FOCUS_ATTRS){
+      if(d[a]!==undefined){sel='[data-'+a+'="'+String(d[a]).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"]';break;}
+    }
+  }
+  if(!sel)return null;
+  const cands=[...fr.querySelectorAll(sel)];
+  return {fi:fi,sel:sel,i:cands.indexOf(el),sig:sigOf(el)};
+}
+function restoreFocus(k,dlg){
+  if(!k)return false;
+  const fr=document.querySelectorAll('.frame')[k.fi];
+  if(!fr)return false;
+  const cands=[...fr.querySelectorAll(k.sel)];
+  const e=cands.find(x=>sigOf(x)===k.sig)||cands[k.i]||cands[0];
+  if(e&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'){e.focus();return true;}
+  if(dlg&&dlg.focus){dlg.focus();return true;}         // 原按钮没了（面板层级变了）→ 焦点留在面板里
+  return false;
+}
+let focusBack=null;                                     // 关掉面板后焦点该回哪个按钮
+let hadDlg=false;                                       // 上一帧有没有打开面板 / 灯箱
 
 /* ---------- 渲染 ---------- */
 function render(reset){
   const st=document.getElementById('stage');
   if(state.screen!==1){state.cat=false;state.shot=false;}
   if(state.screen!==5)state.settings=false;
+  if(state.screen!==2){state.delConfirm=false;state.zoomOpen=false;state.zoom=false;}
+  const fk=focusKey(document.activeElement);
   document.querySelectorAll('.ios-body').forEach(b=>{scrollMem[b.dataset.screen]=b.scrollTop;});
   (reset||[]).forEach(n=>{scrollMem[n]=0;});
   st.className='stage'+(state.mode==='overview'?' overview':'');
@@ -945,11 +1709,42 @@ function render(reset){
   a11yPass();
   pref.apply();          // 刚渲染出来的分段按钮要重新同步选中态
   bindInputs();
-  const sh=document.querySelector('.sheet');
-  if(sh&&sh.focus)sh.focus();
+  // 焦点：关灯箱 → 回到「放大看」；关面板 → 回到打开它的按钮；
+  //       刚打开面板 / 灯箱 → 焦点进面板；其余情况 → 放回重绘前的位置
+  const dlg=document.querySelector('.sheet, .lightbox');
+  if(state.zoomReturn){const z=document.querySelector('[data-act="zoom"]');if(z&&z.focus)z.focus();}
+  else if(focusBack){const b=document.querySelector(focusBack);focusBack=null;if(b&&b.focus)b.focus();}
+  else if(dlg&&!hadDlg){if(dlg.focus)dlg.focus();}
+  else restoreFocus(fk,dlg);
+  hadDlg=!!dlg;
+  state.zoomReturn=false;
+}
+
+/* ---------- 读屏播报 ----------
+   焦点不在变化处的操作（发布、签到、筛选、搜索、点赞）靠它通知 VoiceOver 用户。
+   先清空再写入，保证同一句话也能被重新读一遍。 */
+function say(msg){
+  const el=document.getElementById('live');
+  if(!el||!msg)return;
+  el.textContent='';
+  setTimeout(()=>{el.textContent=msg;},40);
 }
 
 /* ---------- 输入绑定（渲染后重绑） ---------- */
+function syncPfBtn(){
+  const b=document.querySelector('[data-act="pfdone"]');
+  const s=document.querySelector('[data-act="pfskip"]');
+  const raw=state.pf.nick,n=raw.trim(),ok=n.length>=2&&n.length<=12;
+  if(b){b.disabled=!ok;if(ok)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true');}
+  // 跳过按钮的文案跟着输入框走：不然用户把昵称改短了，按钮还写着旧的默认昵称
+  if(s){
+    s.disabled=!ok;
+    if(ok)s.removeAttribute('aria-disabled');else s.setAttribute('aria-disabled','true');
+    s.textContent='先用默认昵称「'+n+'」';
+  }
+  const av=document.querySelector('.pf-av');
+  if(av)av.textContent=firstChar(raw)||'?';
+}
 function syncPublishBtn(){
   const b=document.querySelector('[data-act="publish"]');
   if(!b)return;
@@ -961,6 +1756,10 @@ function syncPublishBtn(){
 function syncFeed(){
   const f=document.getElementById('feed');
   if(f)f.innerHTML=feedHTML();
+  const q=state.q.trim(),n=feedList().length;
+  if(state.loading===1)say('正在加载');
+  else if(demo.offline)say('加载失败，网络不通');
+  else say(q?(n?`「${q}」找到 ${n} 条`:`没找到和「${q}」有关的作品`):`已清除搜索，共 ${n} 件作品`);
   const c=document.querySelector('[data-act="qclear"]');
   if(c){c.disabled=!state.q;if(state.q)c.removeAttribute('aria-disabled');else c.setAttribute('aria-disabled','true');}
   a11yPass();
@@ -979,9 +1778,25 @@ function bindInputs(){
     const file=p.files&&p.files[0];
     if(!file)return;
     const r=new FileReader();
-    r.onload=()=>{state.draft.img=String(r.result||'');render();};
+    r.onload=()=>{
+      state.draft.img=String(r.result||'');
+      state.draft.w=0;state.draft.h=0;
+      // 量一下真实宽高：瀑布流按宽高比排版，没量出来就只能按占位图估
+      const im=new Image();
+      im.onload=()=>{state.draft.w=im.naturalWidth||0;state.draft.h=im.naturalHeight||0;render();};
+      im.src=state.draft.img;
+      render();
+    };
     r.readAsDataURL(file);
   });
+  const ai=document.getElementById('authId');
+  if(ai)ai.addEventListener('input',()=>{const a=state.auth;if(a.tab==='phone')a.phone=ai.value.replace(/\D/g,'').slice(0,11);else a.email=ai.value;});
+  const ac=document.getElementById('authCode');
+  if(ac)ac.addEventListener('input',()=>{state.auth.code=ac.value.replace(/\D/g,'').slice(0,6);});
+  const pn=document.getElementById('pfNick');
+  if(pn)pn.addEventListener('input',()=>{state.pf.nick=pn.value;syncPfBtn();});
+  const pb=document.getElementById('pfBio');
+  if(pb)pb.addEventListener('input',()=>{state.pf.bio=pb.value;});
   const s=document.getElementById('shot');
   if(s)s.addEventListener('change',()=>{
     const file=s.files&&s.files[0];
@@ -995,73 +1810,141 @@ function bindInputs(){
 function toggleLike(id){
   const p=POSTS.find(x=>x.id===id);
   if(!p)return;
-  if(state.liked.has(id)){state.liked.delete(id);p.likes=Math.max(0,p.likes-1);}
-  else{state.liked.add(id);p.likes+=1;}
+  if(state.liked.has(id)){state.liked.delete(id);p.likes=Math.max(0,p.likes-1);say(`已取消点赞「${p.char}」，现在 ${p.likes} 赞`);}
+  else{state.liked.add(id);p.likes+=1;say(`已点赞「${p.char}」，现在 ${p.likes} 赞`);}
   render();
 }
 function toggleFollow(name){
-  if(state.followed.has(name))state.followed.delete(name);else state.followed.add(name);
+  if(state.followed.has(name)){state.followed.delete(name);say(`已取消关注 ${name}`);}
+  else{state.followed.add(name);say(`已关注 ${name}`);}
   render();
 }
 function sendComment(){
   const el=document.getElementById('cmtIn');
   const tx=el?el.value.trim():'';
-  if(!tx)return;
+  // 走查抓到过：空着点「发送」静默无反应 —— 点了没反应也没播报就是死入口
+  if(!tx){say('先写一句评论再发送');if(el&&el.focus)el.focus();return;}
   (COMMENTS[state.post]=COMMENTS[state.post]||[]).push({who:ME,tx:tx,tm:'刚刚'});
+  say('评论已发送');
   render();
 }
+/* 草稿的空白态：发布成功和「取消」都要回到这里。
+   走查抓到过：「取消」不清草稿 —— 取消后重进 ③ 还带着上次选的照片和字。 */
+const blankDraft=()=>({img:'',w:0,h:0,char:'',topic:TOPICS[0],script:SCRIPTS[0],caption:'',mount:{kind:'none',pad:1,seal:true}});
 function publish(){
   const d=state.draft,ch=d.char.trim();
   if(!d.img||!ch)return;
-  POSTS.unshift({id:nextId++,author:ME,char:firstChar(ch),topic:d.topic,script:d.script,text:ch,layout:'v',paper:0,
-    likes:0,time:'刚刚',today:true,caption:d.caption.trim()||'（没写说明）',img:d.img});
-  state.draft={img:'',char:'',topic:TOPICS[0],script:SCRIPTS[0],caption:''};
+  POSTS.unshift({id:nextId++,author:state.me,char:firstChar(ch),topic:d.topic,script:d.script,text:ch,layout:'v',paper:0,
+    likes:0,time:'刚刚',today:true,caption:d.caption.trim()||'（没写说明）',img:d.img,w:d.w||0,h:d.h||0,mount:Object.assign({},d.mount)});
+  state.draft=blankDraft();
   state.q='';state.ft='all';state.fs='all';
+  nav.length=0;
   state.tab='new';state.screen=1;      // 新作品 0 赞，排在「点赞最多」末尾；切到「最新」才第一眼看得见
   resetList();
+  say(`已发布「${ch}」字作品，已切到最新`);
 }
 function checkin(){
   if(state.checked)return;
   state.checked=true;state.streak+=1;
+  CHECKINS.unshift({date:'今天',char:dailyChar(),note:''});
+  say(`签到成功，已连续 ${state.streak} 天`);
   render();
 }
 function openNotif(id){
   const n=NOTIFS.find(x=>x.id===id);
   if(!n)return;
+  const fresh=!n.read;
   n.read=true;
-  if(n.post){state.post=n.post;state.back=6;go(2);}
+  // 关注类通知没有作品可进 —— 走查抓到过：点了原地不动。改成去看那个人的主页。
+  if(n.type==='follow'){
+    openUser(n.who);
+    say((fresh?'已标为已读，':'')+'看 '+n.who+' 的主页');
+    return;
+  }
+  say(fresh?'已标为已读':'这条消息已经读过了');
+  // n.post===0 表示作品已被删：照样进详情，让用户看到「已被删除」而不是原地不动
+  if(n.post!=null){stash();state.post=n.post;state.back=6;go(2);}
   else render();
 }
 
 /* ---------- 交互 ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-go],[data-tab],[data-notif],[data-seltopic],[data-selscript],[data-drill],[data-shotchar],[data-post],[data-like],[data-follow],[data-act],[data-pickchar],[data-picktopic],[data-pickscript],[data-theme],[data-mode],[data-fs],[data-motion]');
+  const t=e.target.closest('[data-go],[data-tab],[data-notif],[data-seltopic],[data-selscript],[data-drill],[data-shotchar],[data-topicgo],[data-mount],[data-pad],[data-seal],[data-user],[data-ckchar],[data-authtab],[data-post],[data-like],[data-follow],[data-act],[data-pickchar],[data-picktopic],[data-pickscript],[data-theme],[data-mode],[data-fs],[data-motion],[data-demo]');
   if(!t)return;
   const d=t.dataset;
+  // —— 未登录拦截：这些操作都要先登录 ——
+  if(!state.me&&(d.like||d.follow||d.act==='comment'||d.act==='checkin'||d.act==='publish'||d.act==='postchar'||d.act==='topicpost'||d.go==='3')){
+    needLogin('这个操作');return;
+  }
+  // —— 演示开关：模拟断网 / 慢网 / 图裂 ——
+  if(d.demo){
+    demo[d.demo]=!demo[d.demo];
+    state.broken.clear();
+    const nm={offline:'模拟断网',slow:'模拟慢网',broken:'模拟图片裂了'}[d.demo];
+    if(d.demo==='slow'&&demo.slow)maybeLoad(state.screen);else if(loadTimer){clearTimeout(loadTimer);loadTimer=null;state.loading=0;}
+    render();
+    say(nm+(demo[d.demo]?'已打开':'已关闭'));
+    return;
+  }
+  if(d.act==='retry'){maybeLoad(state.screen);render();say('正在重试');return;}
+  // ② 的图裂和 ⑦ 的草稿图裂共用这个出口（走查抓到过：⑦ 裂了没地方重试）
+  if(d.act==='imgretry'){state.broken.delete('p'+state.post);state.broken.delete('draft');render();say('正在重新加载图片');return;}
+  if(d.act==='zoom'){state.zoomOpen=true;state.zoom=false;render();say('已打开大图');return;}
+  if(d.act==='zoomtoggle'){state.zoom=!state.zoom;render();say(state.zoom?'原始大小':'适应屏幕');return;}
+  if(d.act==='zoomclose'){state.zoomOpen=false;state.zoom=false;state.zoomReturn=true;render();say('已关闭大图');return;}
+  if(d.act==='delasks'){state.delConfirm=true;render();return;}
+  if(d.act==='delcancel'){state.delConfirm=false;focusBack='[data-act="delasks"]';render();return;}
+  if(d.act==='deldone'){delPost(state.post);return;}
+  if(d.act==='delback'){
+    const b=state.back;nav.length=0;
+    state.screen=(b&&b!==2&&SCREENS[b])?b:1;
+    render();
+    return;
+  }
+  if(d.act==='topicpost'){state.draft.topic=state.topic;state.draft.char='';nav.length=0;go(3);return;}
+  if(d.authtab){state.auth.tab=d.authtab;state.auth.err='';render();say('登录方式：'+({phone:'手机号',wechat:'微信',email:'邮箱'}[d.authtab]));return;}
+  if(d.act==='sendcode'){sendCode();return;}
+  if(d.act==='login'){doLogin();return;}
+  if(d.act==='wxlogin'){wxLogin();return;}
+  if(d.act==='pfdone'){finishProfile();return;}
+  if(d.act==='pfskip'){state.pf.bio='';finishProfile();return;}
+  if(d.act==='logout'){logout();return;}
+  if(d.act==='loginentry'){state.loginBack=state.screen;nav.length=0;go(11);return;}
   if(d.theme){pref.set('theme',d.theme);return;}
   if(d.fs){pref.set('fs',+d.fs);return;}
   if(d.motion){pref.set('motion',d.motion);return;}
   if(d.mode){state.mode=d.mode;render();return;}
   if(d.tab){setTab(d.tab);return;}
-  if(d.go){go(+d.go);return;}
+  if(d.go){
+    const n=+d.go,cur=state.screen;
+    const isBack=(cur===2||cur===4)&&n===state.back||cur===7&&n===state.mountBack||cur===8&&n===state.topicBack||cur===9&&n===state.userBack||cur===10&&n===state.ckBack;
+    if(isBack)unstash();else if(n===1)nav.length=0;
+    go(n,isBack);return;                 // 返回时保留这一屏的滚动位置
+  }
   if(d.post){openPost(+d.post);return;}
   if(d.notif){openNotif(+d.notif);return;}
   if(d.like){toggleLike(+d.like);return;}
   if(d.follow){toggleFollow(d.follow);return;}
-  if(d.pickchar){state.draft.char=d.pickchar;render();return;}
-  if(d.picktopic){state.draft.topic=d.picktopic;render();return;}
-  if(d.pickscript){state.draft.script=d.pickscript;render();return;}
+  // 胶囊：重复点已选中的那一颗也要有播报，不然点了没反应
+  if(d.pickchar){state.draft.char=d.pickchar;render();say('写的是「'+d.pickchar+'」');return;}
+  if(d.picktopic){state.draft.topic=d.picktopic;render();say('话题：'+d.picktopic);return;}
+  if(d.pickscript){state.draft.script=d.pickscript;render();say('书体：'+d.pickscript);return;}
   // —— 筛选面板：钻入、选择、重置 ——
   if(d.drill){state.catTopic=d.drill;state.catLevel='script';render();return;}
-  if(d.seltopic){state.ft=d.seltopic;state.fs='all';state.cat=false;resetList();return;}
-  if(d.selscript){state.fs=d.selscript;state.ft=state.catTopic;state.cat=false;resetList();return;}
+  if(d.seltopic){state.ft=d.seltopic;state.fs='all';state.cat=false;focusBack='.catbtn';resetList();sayFilter();return;}
+  if(d.selscript){state.fs=d.selscript;state.ft=state.catTopic;state.cat=false;focusBack='.catbtn';resetList();sayFilter();return;}
+  if(d.mount){state.draft.mount.kind=d.mount;state.cat=false;state.shot=false;render();say('装裱形态：'+mountName(d.mount));return;}
+  if(d.pad!==undefined){state.draft.mount.pad=+d.pad;render();say('留白：'+(PADS.find(x=>x.k===+d.pad)||{}).name);return;}
+  if(d.seal!==undefined){state.draft.mount.seal=d.seal==='1';render();say(d.seal==='1'?'已盖印':'不盖印');return;}
+  if(d.act==='mount'){openMount();return;}
+  if(d.topicgo){state.cat=false;openTopic(d.topicgo);return;}
   if(d.act==='cat'){state.cat=true;state.catLevel='topic';render();return;}
   if(d.act==='catback'){state.catLevel='topic';render();return;}
-  if(d.act==='catreset'){state.ft='all';state.fs='all';state.cat=false;resetList();return;}
-  if(d.act==='catclose'){state.cat=false;render();return;}
+  if(d.act==='catreset'){state.ft='all';state.fs='all';state.cat=false;focusBack='.catbtn';resetList();sayFilter();return;}
+  if(d.act==='catclose'){state.cat=false;focusBack='.catbtn';render();return;}
   // —— 拍照搜字 ——
   if(d.act==='shot'){state.shot=true;state.shotName='';render();return;}
-  if(d.act==='shotclose'){state.shot=false;render();return;}
+  if(d.act==='shotclose'){state.shot=false;focusBack='[data-act="shot"]';render();return;}
   if(d.act==='shotpick'){const s=document.getElementById('shot');if(s)s.click();return;}
   if(d.shotchar){state.shot=false;openList('char',d.shotchar);return;}
   // —— 签到 / 搜索 / 今日一字 ——
@@ -1070,21 +1953,27 @@ document.addEventListener('click',e=>{
   if(d.act==='dailyall'){openList('char',dailyChar());return;}
   // —— 我的 / 消息 ——
   if(d.act==='mylist'){openList(d.kind,'');return;}
+  if(d.act==='checkinlog'){openCheckin();return;}
+  if(d.ckchar){openList('char',d.ckchar);return;}
+  if(d.user){openUser(d.user);return;}
   if(d.act==='settings'){state.settings=true;render();return;}
-  if(d.act==='setclose'){state.settings=false;render();return;}
-  if(d.act==='readall'){NOTIFS.forEach(n=>{n.read=true;});render();return;}
+  if(d.act==='setclose'){state.settings=false;focusBack='.me-list [data-act="settings"]';render();return;}
+  if(d.act==='readall'){NOTIFS.forEach(n=>{n.read=true;});render();say('全部消息已标为已读');return;}
   // —— 详情 / 发布 ——
   if(d.act==='comment'){sendComment();return;}
   if(d.act==='pick'){const p=document.getElementById('pick');if(p)p.click();return;}
   if(d.act==='publish'){publish();return;}
   if(d.act==='postchar'){state.draft.char=state.list.char||dailyChar();go(3);return;}
-  if(d.act==='cancel'){go(1);return;}
+  // 「取消」= 放弃这次发布：草稿一起清掉（走查抓到过：取消后重进 ③ 还带着上次选的照片和字）
+  if(d.act==='cancel'){state.draft=blankDraft();nav.length=0;go(1);return;}
 });
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
-  if(state.cat){state.cat=false;render();}
-  else if(state.shot){state.shot=false;render();}
-  else if(state.settings){state.settings=false;render();}
+  if(state.zoomOpen){state.zoomOpen=false;state.zoom=false;state.zoomReturn=true;render();}
+  else if(state.cat){state.cat=false;focusBack='.catbtn';render();}
+  else if(state.shot){state.shot=false;focusBack='[data-act="shot"]';render();}
+  else if(state.delConfirm){state.delConfirm=false;focusBack='[data-act="delasks"]';render();}
+  else if(state.settings){state.settings=false;focusBack='.me-list [data-act="settings"]';render();}
 });
 
 pref.apply();
